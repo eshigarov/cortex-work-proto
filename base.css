@@ -1,0 +1,59 @@
+/* Design lab base: fonts, svg chart defaults, lab chrome */
+@font-face { font-family: 'Onest'; font-style: normal; font-weight: 100 900; font-display: swap; src: url('fonts/onest-1.woff2') format('woff2'); unicode-range: U+460-52F,U+1C80-1C8A,U+20B4,U+2DE0-2DFF,U+A640-A69F,U+FE2E-FE2F; }
+@font-face { font-family: 'Onest'; font-style: normal; font-weight: 100 900; font-display: swap; src: url('fonts/onest-2.woff2') format('woff2'); unicode-range: U+301,U+400-45F,U+490-491,U+4B0-4B1E,U+2116; }
+@font-face { font-family: 'Onest'; font-style: normal; font-weight: 100 900; font-display: swap; src: url('fonts/onest-3.woff2') format('woff2'); unicode-range: U+300-303,U+305,U+307-308,U+310,U+312,U+315,U+31A,U+326-327,U+32C,U+32F-330,U+332-333,U+338,U+33A,U+346,U+34D,U+391-3A1,U+3A3-3A9,U+3B1-3C9,U+3D1,U+3D5-3D6,U+3F0-3F1,U+3F4-3F5,U+2016-2017,U+2034-2038,U+203C,U+2040,U+2043,U+2047,U+2050,U+2057,U+205F,U+2070-2071,U+2074-209F,U+20D0-20DC,U+20E1,U+20E5-20EF,U+2100-2112,U+2114-2115,U+2117-2121,U+2123-214F,U+2190,U+2192,U+2194-21AE,U+21B0-21E5,U+21F1-21F2,U+21F4-2211,U+2213-2214,U+2216-22FF,U+2308-230B,U+2310,U+2319,U+231C-2321,U+2336-237A,U+237C,U+2395,U+239B-23B7,U+23D0,U+23DC-23E1,U+2474-2475,U+25AF,U+25B3,U+25B7,U+25BD,U+25C1,U+25CA,U+25CC,U+25FB,U+266D-266F,U+27C0-27FF,U+2900-2AFF,U+2B0E-2B11,U+2B30-2B4C,U+2BFE,U+3030,U+FF5B,U+FF5D,U+1D400-1D7FF; }
+@font-face { font-family: 'Onest'; font-style: normal; font-weight: 100 900; font-display: swap; src: url('fonts/onest-6.woff2') format('woff2'); unicode-range: U+100-2BA,U+2BD-2C5,U+2C7-2CC,U+2CE-2D7,U+2DD-2FF,U+304,U+308,U+329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF; }
+@font-face { font-family: 'Onest'; font-style: normal; font-weight: 100 900; font-display: swap; src: url('fonts/onest-7.woff2') format('woff2'); unicode-range: U+0-FF,U+131,U+152-153,U+2BB-2BC,U+2C6,U+2DA,U+2DC,U+304,U+308,U+329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+@font-face { font-family: 'JB Mono'; font-style: normal; font-weight: 100 900; font-display: swap; src: url('fonts/jbmono-1.woff2') format('woff2'); unicode-range: U+460-52F,U+1C80-1C8A,U+20B4,U+2DE0-2DFF,U+A640-A69F,U+FE2E-FE2F; }
+@font-face { font-family: 'JB Mono'; font-style: normal; font-weight: 100 900; font-display: swap; src: url('fonts/jbmono-2.woff2') format('woff2'); unicode-range: U+301,U+400-45F,U+490-491,U+4B0-4B1E,U+2116; }
+@font-face { font-family: 'JB Mono'; font-style: normal; font-weight: 100 900; font-display: swap; src: url('fonts/jbmono-5.woff2') format('woff2'); unicode-range: U+100-2BA,U+2BD-2C5,U+2C7-2CC,U+2CE-2D7,U+2DD-2FF,U+304,U+308,U+329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF; }
+@font-face { font-family: 'JB Mono'; font-style: normal; font-weight: 100 900; font-display: swap; src: url('fonts/jbmono-6.woff2') format('woff2'); unicode-range: U+0-FF,U+131,U+152-153,U+2BB-2BC,U+2C6,U+2DA,U+2DC,U+304,U+308,U+329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+
+:root { --font-sans: 'Onest', system-ui, -apple-system, 'Segoe UI', sans-serif; --font-mono: 'JB Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace; }
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body { font-family: var(--font-sans); -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+button, input, select { font: inherit; color: inherit; }
+button { border: 0; background: none; padding: 0; cursor: pointer; }
+a { color: inherit; text-decoration: none; }
+h1, h2, h3, h4, p { margin: 0; }
+.ic { flex: none; display: block; }
+.mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+.tnum { font-variant-numeric: tabular-nums; }
+
+/* svg chart defaults (переопределяются темой варианта) */
+.chart { display: block; width: 100%; height: auto; overflow: visible; }
+.chart.gauge, .chart.donut { width: auto; height: auto; flex: none; }
+.chart .grid { stroke: var(--c-grid, #E5E7EB); stroke-width: 1; shape-rendering: crispEdges; }
+.chart .ax { font-family: var(--font-mono); font-size: 10px; fill: var(--c-axis, #8A93A3); letter-spacing: 0; }
+.chart .ax-y { font-size: 10px; }
+.chart .ax-thr { fill: var(--c-thr, #B8410C); }
+.chart .thr { stroke: var(--c-thr, #B8410C); stroke-width: 1.2; stroke-dasharray: 4 4; }
+.chart .ln { stroke-width: 2; }
+.chart .mk { stroke: var(--c-axis, #8A93A3); stroke-width: 1; stroke-dasharray: 3 3; }
+.chart .ax-mk { fill: var(--c-ink, #111827); font-weight: 500; }
+.chart .ax-last { fill: var(--c-ink, #111827); font-weight: 500; }
+.chart .ax-val { fill: var(--c-ink, #111827); }
+.chart .ax-lab { fill: var(--c-ink, #111827); font-family: var(--font-sans); font-size: 12px; }
+.chart .trk { fill: var(--c-track, #EEF0F4); }
+.chart .dn-v { font-family: var(--font-sans); font-size: 22px; font-weight: 600; fill: var(--c-ink, #111827); }
+.chart .dn-l { font-family: var(--font-mono); font-size: 9px; fill: var(--c-axis, #8A93A3); text-transform: uppercase; letter-spacing: .06em; }
+.chart .gg-v { font-family: var(--font-sans); font-size: 26px; font-weight: 650; fill: var(--c-ink, #111827); }
+.chart .gg-u { font-family: var(--font-mono); font-size: 10px; fill: var(--c-axis, #8A93A3); }
+.chart .gg-l { font-family: var(--font-mono); font-size: 9.5px; text-transform: uppercase; letter-spacing: .08em; fill: var(--c-axis, #8A93A3); }
+
+/* heat grid */
+.heat { display: grid; gap: 4px; align-items: center; }
+.heat-col { font-family: var(--font-mono); font-size: 9px; color: var(--c-axis, #9AA3B2); text-align: center; }
+.heat-row { font-size: 11px; color: var(--c-ink, #111827); white-space: nowrap; }
+.heat-cell { height: 22px; border-radius: 4px; display: grid; place-items: center; background: color-mix(in srgb, var(--c-heat, #3D6DF2) calc(8% + var(--t) * 86%), transparent); }
+.heat-cell i { font-style: normal; font-family: var(--font-mono); font-size: 9px; color: var(--c-heat-ink, #fff); opacity: calc(.35 + var(--t)); }
+
+/* lab chrome */
+.labbar { position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%); display: flex; gap: 8px; align-items: center; background: #111318; color: #fff; padding: 7px 9px; border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,.28); z-index: 999; font-size: 12px; }
+.labbar .lab-t { font-family: var(--font-mono); font-size: 10px; letter-spacing: .08em; text-transform: uppercase; color: #8A93A3; padding: 0 6px; }
+.labbar button { padding: 5px 11px; border-radius: 8px; color: #C7CDD8; font-size: 12px; }
+.labbar button:hover { color: #fff; }
+.labbar button.on { background: #fff; color: #111318; font-weight: 500; }
+.labbar .sep { width: 1px; height: 18px; background: #2A3038; margin: 0 2px; }
+body.shot .labbar { display: none; }
