@@ -9,7 +9,8 @@
     menu: null, modal: null, scrollChat: false,
     hr: {
       role: 'Рекрутер', period: '01.09–24.11.2026', dept: 'Все', source: 'Все', risk: 'Все', stage: 'Все',
-      sort: 'score', vacPrio: 'Все', ivStatus: 'Все', ivType: 'Все', memStage: 'Все',
+      sort: 'score', vacPrio: 'Все', ivStatus: 'Все', ivType: 'Все', memStage: 'Все', memType: 'Все', memPage: 1,
+      ontoSel: '', ontoShow: 'Классы', ontoRel: 'Связи',
       segOverview: 'Этапы', segFunnel: 'Кандидаты', selCand: 'C-400',
       sheet: 'ai', density: 'Стандарт', widgets: {}, chat: {}
     },
@@ -39,6 +40,9 @@
     'hr.ivStatus': () => menu('Статус', 'hr.ivStatus', 'hr.ivStatus', ['Все', 'запланировано', 'проведено', 'отменено']),
     'hr.ivType': () => menu('Тип', 'hr.ivType', 'hr.ivType', ['Все', 'скрининг', 'техническое', 'финал', 'оффер-встреча']),
     'hr.memStage': () => menu('Этап', 'hr.memStage', 'hr.memStage', ['Все'].concat(H.stages)),
+    'hr.memType': () => menu('Тип события', 'hr.memType', 'hr.memType', ['Все', 'Отклик', 'Скрининг', 'Интервью', 'Финал', 'Оффер', 'Отказ']),
+    'hr.ontoShow': () => menu('Показать', 'hr.ontoShow', 'hr.ontoShow', ['Классы', 'Экземпляры']),
+    'hr.ontoRel': () => menu('Связи', 'hr.ontoRel', 'hr.ontoRel', ['Связи', 'Триплеты']),
     'dealer.role': () => menu('Роль', 'dealer.role', 'dealer.role', ['Коммерческий директор', 'Руководитель продаж', 'Финансы']),
     'dealer.period': () => menu('Период', 'dealer.period', 'dealer.period', ['Все недели', '1–14 нояб', '15–30 нояб']),
     'dealer.teamFilter': () => menu('Команда', 'dealer.teamFilter', 'dealer.teamFilter', ['Все 7', 'Топ-3 отставших', 'Выше 90%']),
@@ -79,7 +83,7 @@
     history.pushState({}, '', '#/' + d + '/' + s);
     render();
   }
-  function applySet(exprs) { String(exprs).split(';').forEach((e) => setPath(e)); ST.menu = null; render(); }
+  function applySet(exprs) { String(exprs).split(';').forEach((e) => setPath(e)); if (String(exprs).indexOf('hr.') === 0) ST.hr.memPage = 1; ST.menu = null; render(); }
 
   /* ---------- render ---------- */
   function render() {
@@ -153,7 +157,8 @@
         actions: [{ label: 'Закрыть', act: 'closeModal' }, { label: 'Создать наряд', act: 'signalDone', primary: true }] }; }
       case 'allSignals': return { title: 'Сигналы найма', body: '<div class="cw-list">' + window.HR_SIGNALS.map((s, i) => '<div class="cw-lrow col"><div class="top"><span class="nm">' + esc(s.title) + '</span><span class="gap"></span><span class="vl"><b>' + s.score + '</b></span></div><div class="sub">' + esc(s.effect) + ' · ' + esc(s.deadline) + '</div></div>').join('') + '</div>', actions: [{ label: 'Закрыть', act: 'closeModal' }] };
       case 'rejections': return { title: 'Причины отказов', body: '<div class="cw-list">' + H.rejections.map((r) => '<div class="cw-lrow"><span class="nm">' + esc(r.reason) + '</span><span class="gap"></span><span class="vl"><b>' + r.count + '</b></span></div>').join('') + '</div>', actions: [{ label: 'Закрыть', act: 'closeModal' }] };
-      case 'ontoClass': { const c = O.classes.find((x) => x.id === ds.id); return { title: c.name, body: '<div class="cw-fields"><div><span>Тип</span><b>' + esc(c.kind) + '</b></div><div><span>Экземпляров в графе</span><b>' + c.n + '</b></div></div><p>' + esc(c.desc) + '</p><div class="cw-note">Связи: ' + O.links.filter((l) => l[0] === c.name || l[2] === c.name).map((l) => l[0] + ' ' + l[1] + ' ' + l[2]).join('; ') + '</div>', actions: [{ label: 'Закрыть', act: 'closeModal' }] }; }
+      case 'ontoClass': { const c = O.classes.find((x) => x.id === ds.id); return { title: c.name, body: '<div class="cw-fields"><div><span>Тип</span><b>' + esc(c.kind) + '</b></div><div><span>Экземпляров в графе</span><b>' + c.n + '</b></div></div><p>' + esc(c.desc) + '</p><div class="cw-note">Связи: ' + (O.links.filter((l) => l[0] === c.name || l[2] === c.name).map((l) => l[0] + ' ' + l[1] + ' ' + l[2]).join('; ') || '—') + '</div>', actions: [{ label: 'Закрыть', act: 'closeModal' }, { label: 'Показать связи', act: 'ontoLinks', primary: true }] }; }
+      case 'ontoInst': { const c = O.instances.find((x) => x.name === ds.name); return { title: c.name, body: '<div class="cw-fields"><div><span>Класс</span><b>' + esc(c.kind) + '</b></div></div><p>' + esc(c.desc) + '</p>', actions: [{ label: 'Закрыть', act: 'closeModal' }] }; }
       case 'event': { const e = H.feed.find((x) => x.id === ds.id); return { title: e.candidate + ' · ' + e.text, body: '<div class="cw-fields"><div><span>Дата</span><b>' + e.date + '</b></div><div><span>Этап</span><b>' + esc(e.stage) + '</b></div><div><span>Роль</span><b>' + esc(e.role) + '</b></div><div><span>Событие</span><b>' + esc(e.id) + '</b></div></div>', actions: [{ label: 'Закрыть', act: 'closeModal' }] }; }
       case 'good': { const g = D.goods.find((x) => x.group === ds.id); return { title: g.group, body: '<div class="cw-fields"><div><span>Выручка</span><b>' + g.rev + ' млн ₽ (' + g.share + '%)</b></div><div><span>Склад</span><b>' + Number(g.stock).toLocaleString('ru-RU') + ' ' + esc(g.unit) + '</b></div><div><span>Покрытие</span><b>' + g.cover + ' дн</b></div><div><span>Оборот</span><b>' + g.days + ' дн</b></div><div><span>Маржа</span><b>' + g.margin + '%</b></div><div><span>Тренд</span><b>' + (g.trend > 0 ? '+' : '') + g.trend + '%</b></div></div><div class="cw-note">' + (g.cover <= 14 ? 'Дефицит: нужна предоплата заводу или альтернативный поставщик.' : g.cover >= 45 ? 'Затоваривание: скидка по складу закрывает месяц.' : 'Покрытие в норме.') + '</div>', actions: [{ label: 'Закрыть', act: 'closeModal' }, { label: 'Заявка заводу', act: 'openModalFrom', ds: { key: 'factoryOrder' }, primary: true }] }; }
       case 'alert': { const a = D.alerts[ds.idx]; return { title: a.title, body: '<p>' + esc(a.text) + '</p>', actions: [{ label: 'Закрыть', act: 'closeModal' }] }; }
@@ -268,7 +273,12 @@
     resetView() { ST[ST.d].widgets = {}; ST[ST.d].density = 'Стандарт'; render(); toast('Вид сброшен по умолчанию'); },
     askInput() { const inp = document.querySelector('[data-ask-input]'); if (inp && inp.value.trim()) ask(inp.value.trim()); },
     askSugg(el) { ask(el.dataset.q); },
-    stageGo(ds) { ST.hr.stage = ds.v; navigate('hr', 'candidates'); }
+    stageGo(ds) { ST.hr.stage = ds.v; navigate('hr', 'candidates'); },
+    memPage(ds) { const d = parseInt(ds.v, 10) || 0; ST.hr.memPage = Math.max(1, (ST.hr.memPage || 1) + d); render(); },
+    memStage(ds) { ST.hr.memStage = ds.v; ST.hr.memPage = 1; render(); },
+    ontoSel(ds) { ST.hr.ontoSel = ds.v; ST.modal = { key: 'ontoClass', ds: { id: ds.id } }; render(); },
+    ontoClear() { ST.hr.ontoSel = ''; ST.hr.ontoShow = 'Классы'; ST.hr.ontoRel = 'Связи'; render(); },
+    ontoLinks() { ST.modal = null; ST.hr.ontoRel = 'Связи'; ST.hr.ontoShow = 'Классы'; render(); }
   };
 
   /* ---------- assistant ---------- */
@@ -317,6 +327,7 @@
     hrFunnel: () => ({ name: 'hr-funnel.csv', head: ['stage', 'count', 'conv'], rows: H.funnel.map((f) => [f.stage, f.count, f.conv]) }),
     hrInterviews: () => ({ name: 'hr-interviews.csv', head: ['id', 'candidate', 'role', 'date', 'time', 'type', 'interviewer', 'score', 'status'], rows: H.interviews.map((i) => [i.id, i.candidate, i.role, i.date, i.time, i.type, i.interviewer, i.score, i.status]) }),
     hrFeed: () => ({ name: 'hr-feed.csv', head: ['id', 'date', 'candidate', 'role', 'text', 'stage'], rows: H.feed.map((e) => [e.id, e.date, e.candidate, e.role, e.text, e.stage]) }),
+    hrOntology: () => ({ name: 'hr-ontology.csv', head: ['type', 'name', 'kind', 'param', 'desc'], rows: O.classes.map((c) => ['class', c.name, c.kind, c.n, c.desc]).concat(O.instances.map((i) => ['instance', i.name, i.kind, '', i.desc])) }),
     dealerGoods: () => ({ name: 'dealer-goods.csv', head: ['group', 'rev', 'share', 'stock', 'unit', 'cover', 'days', 'margin', 'trend'], rows: D.goods.map((g) => [g.group, g.rev, g.share, g.stock, g.unit, g.cover, g.days, g.margin, g.trend]) }),
     dealerTeam: () => ({ name: 'dealer-team.csv', head: ['name', 'role', 'plan', 'fact', 'margin', 'clients', 'calls', 'conv', 'debt'], rows: D.team.map((t) => [t.name, t.role, t.plan, t.fact, t.margin, t.clients, t.calls, t.conv, t.debt]) }),
     dealerClients: () => ({ name: 'dealer-clients.csv', head: ['name', 'segment', 'revenue', 'margin', 'term', 'trend'], rows: D.clients.map((c) => [c.name, c.segment, c.revenue, c.margin, c.term, c.trend]) }),
