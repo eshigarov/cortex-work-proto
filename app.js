@@ -10,8 +10,8 @@
     hr: {
       role: 'Рекрутер', period: '01.09–24.11.2026', dept: 'Все', source: 'Все', risk: 'Все', stage: 'Все',
       sort: 'score', vacPrio: 'Все', ivStatus: 'Все', ivType: 'Все', memStage: 'Все', memType: 'Все', memPage: 1,
-      ontoSel: '', ontoShow: 'Классы', ontoRel: 'Связи', ontoLayer: 'all', ontoMode: 'Граф',
-      memView: 'Лента', memScope: 'Все', memTopic: 'all', memNode: null,
+      ontoSel: '', ontoShow: 'Классы', ontoRel: 'Связи', ontoLayer: 'all', ontoMode: '2D', ontoSpin: true,
+      memView: 'Лента', memScope: 'Все', memTopic: 'all', memNode: null, memMode: '2D', memSpin: true,
       segOverview: 'Этапы', segFunnel: 'Кандидаты', selCand: 'C-400',
       sheet: 'ai', density: 'Стандарт', widgets: {}, chat: {}
     },
@@ -293,6 +293,11 @@
     memPage(ds) { const d = parseInt(ds.v, 10) || 0; ST.hr.memPage = Math.max(1, (ST.hr.memPage || 1) + d); render(); },
     memStage(ds) { ST.hr.memStage = ds.v; ST.hr.memPage = 1; render(); },
     ontoSel(ds) { ST.hr.ontoSel = ds.v; ST.modal = { key: 'ontoClass', ds: { id: ds.id } }; render(); },
+    ontoSpin() { ST.hr.ontoSpin = !ST.hr.ontoSpin; render(); },
+    ontoReset() { ST.hr.ontoSel = ''; if (window.HR_VIEW_RESET) window.HR_VIEW_RESET('onto'); render(); toast('Вид сброшен'); },
+    ontoLayerPick(ds) { ST.hr.ontoLayer = (ST.hr.ontoLayer === ds.v ? 'all' : ds.v); render(); },
+    memSpin() { ST.hr.memSpin = !ST.hr.memSpin; render(); },
+    memReset() { if (window.HR_VIEW_RESET) window.HR_VIEW_RESET('mem'); render(); toast('Вид сброшен'); },
     ontoClear() { ST.hr.ontoSel = ''; ST.hr.ontoShow = 'Классы'; ST.hr.ontoRel = 'Связи'; render(); },
     ontoLinks() { ST.modal = null; ST.hr.ontoRel = 'Связи'; ST.hr.ontoShow = 'Классы'; render(); },
     gotoMemory() { ST.modal = null; ST.hr.memView = 'Дерево'; ST.hr.memScope = 'Все'; ST.hr.memTopic = 'all'; ST.hr.memNode = null; navigate('hr', 'memory'); },

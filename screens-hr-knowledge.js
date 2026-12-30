@@ -1,15 +1,29 @@
-/* HR · Онтология и Память — слоистая онтология (TTL/SHACL/ABox) и семантико-эпизодическая память (cortex-work) */
+/* HR · Онтология (слои, 2D/3D/цепочка) и Память (лента + 2D/3D дерево) — cortex-work */
 (function () {
   const H = window.HR_DATA, O = window.HR_ONTO, M = window.HR_MEMORY, W = window.W, ic = window.ic, C = window.Charts, esc = W.esc;
   const st = () => window.ST.hr;
   const F0 = (v) => String(Math.round(v));
   const LAYER_COLORS = { base: '#8A93A3', org: '#5b9dff', cand: '#38c98f', funnel: '#22d3ee', interview: '#f2a93b', offer: '#e879f9', market: '#a78bfa', analytics: '#ef5350', asu: '#c4b5fd' };
+  const LAYER_SHORT = { base: 'Стандарты', org: 'Организация', cand: 'Кандидаты', funnel: 'Воронка', interview: 'Интервью', offer: 'Оффер', market: 'Рынок', analytics: 'Метрики', asu: 'ИИ · АСУ' };
   const layerById = (id) => O.layers.find((l) => l.id === id);
   const layerLabel = (id) => (layerById(id) || {}).label || id;
   const clsById = Object.fromEntries(O.classes.map((c) => [c.id, c]));
   const clsName = (id) => (clsById[id] || {}).name || id;
   const fmtN = (n) => Number(n).toLocaleString('ru-RU');
   const isSem = (kind) => kind !== 'событие';
+  const hashStr = (s) => { let h = 0; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) & 0xffffff; return h; };
+
+  /* общее состояние камер (живёт между перерисовками) */
+  const VIEW = {
+    onto: { yaw: 0.62, pitch: 0.34, zoom: 1 },
+    onto2d: { zoom: 1, panX: 0, panY: 0 },
+    mem: { yaw: 0.62, pitch: 0.3, zoom3: 1, zoom2: 1, panX: 0, panY: 0 }
+  };
+  window.HR_VIEW_RESET = function (what) {
+    if (what === 'onto') { VIEW.onto.yaw = 0.62; VIEW.onto.pitch = 0.34; VIEW.onto.zoom = 1; }
+    if (what === 'onto2d') { VIEW.onto2d.zoom = 1; VIEW.onto2d.panX = 0; VIEW.onto2d.panY = 0; }
+    if (what === 'mem') { VIEW.mem.yaw = 0.62; VIEW.mem.pitch = 0.3; VIEW.mem.zoom3 = 1; VIEW.mem.zoom2 = 1; VIEW.mem.panX = 0; VIEW.mem.panY = 0; }
+  };
 
   const TABS = (active) => W.tabs([
     { label: 'Обзор', nav: 'overview', on: active === 'overview' },
@@ -21,8 +35,9 @@
     { label: 'Память', nav: 'memory', on: active === 'memory' }
   ], 'hr', '<span class="dot"></span> обновлено 14:32');
 
-  /* ================= ОНТОЛОГИЯ ================= */
-  const LAYER_SHORT = { base: 'Стандарты', org: 'Организация', cand: 'Кандидаты', funnel: 'Воронка', interview: 'Интервью', offer: 'Оффер', market: 'Рынок', analytics: 'Метрики', asu: 'ИИ · АСУ' };
+  /* ============================================================
+     ОНТОЛОГИЯ · 2D (SVG по полосам)
+     ============================================================ */
   function graphSvg() {
     const selId = st().ontoSel || '';
     const layerF = st().ontoLayer || 'all';
@@ -35,50 +50,236 @@
     const pos = {};
     cols.forEach((col, ci) => {
       const x = padX + ci * colW;
-      col.items.forEach((c, ri) => {
-        pos[c.id] = [x + 6, padY + 6 + ri * rowH];
-      });
+      col.items.forEach((c, ri) => { pos[c.id] = [x + 6, padY + 6 + ri * rowH]; });
     });
     const near = new Set();
-    if (selClass) {
-      O.relations.forEach((r0) => {
-        if (r0.s === selClass.id) near.add(r0.t);
-        if (r0.t === selClass.id) near.add(r0.s);
-      });
-    }
+    if (selClass) O.relations.forEach((r0) => { if (r0.s === selClass.id) near.add(r0.t); if (r0.t === selClass.id) near.add(r0.s); });
     let edges = '';
     O.relations.forEach((r0) => {
       const p1 = pos[r0.s], p2 = pos[r0.t]; if (!p1 || !p2) return;
       const touches = selClass && (r0.s === selClass.id || r0.t === selClass.id);
       const inLayer = layerF === 'all' || (clsById[r0.s] || {}).layer === layerF || (clsById[r0.t] || {}).layer === layerF;
       const op = touches ? 0.95 : (inLayer ? 0.26 : 0.05);
-      const sw = touches ? 1.3 : 0.7;
-      const mx = (p1[0] + p2[0]) / 2;
-      const my = (p1[1] + p2[1]) / 2 - 10;
-      edges += '<path d="M' + p1[0].toFixed(1) + ' ' + p1[1].toFixed(1) + ' Q' + mx.toFixed(1) + ' ' + my.toFixed(1) + ' ' + p2[0].toFixed(1) + ' ' + p2[1].toFixed(1) + '" fill="none" stroke="' + (touches ? 'var(--accent)' : 'var(--line2)') + '" stroke-width="' + sw + '" opacity="' + op + '"/>';
+      const mx = (p1[0] + p2[0]) / 2, my = (p1[1] + p2[1]) / 2 - 10;
+      edges += '<path d="M' + p1[0].toFixed(1) + ' ' + p1[1].toFixed(1) + ' Q' + mx.toFixed(1) + ' ' + my.toFixed(1) + ' ' + p2[0].toFixed(1) + ' ' + p2[1].toFixed(1) + '" fill="none" stroke="' + (touches ? 'var(--accent)' : 'var(--line2)') + '" stroke-width="' + (touches ? 1.3 : 0.7) + '" opacity="' + op + '"/>';
     });
     let heads = '';
     cols.forEach((col, ci) => {
-      const x = padX + ci * colW + 2;
-      heads += '<text x="' + x + '" y="12" font-size="7.6" font-weight="650" fill="' + (LAYER_COLORS[col.l.id] || '#8A93A3') + '" letter-spacing="0.02em">' + esc(LAYER_SHORT[col.l.id] || col.l.id) + '</text>';
+      heads += '<text x="' + (padX + ci * colW + 2) + '" y="12" font-size="7.6" font-weight="650" fill="' + (LAYER_COLORS[col.l.id] || '#8A93A3') + '" letter-spacing="0.02em">' + esc(LAYER_SHORT[col.l.id] || col.l.id) + '</text>';
       heads += '<line x1="' + (padX + ci * colW - 4) + '" y1="18" x2="' + (padX + ci * colW - 4) + '" y2="' + (H0 - 8) + '" stroke="var(--line)" stroke-width="0.6"/>';
     });
     let nodes = '';
+    cols.forEach((col) => col.items.forEach((c) => {
+      const p = pos[c.id];
+      const isSel = !!(selClass && c.id === selClass.id);
+      const isNear = near.has(c.id);
+      const dim = layerF !== 'all' && c.layer !== layerF && !isSel && !isNear;
+      const color = LAYER_COLORS[c.layer] || '#8A93A3';
+      const nm = c.name.length > 18 ? c.name.slice(0, 17) + '…' : c.name;
+      nodes += '<g class="' + (isSel ? 'sel' : (isNear ? 'near' : '')) + '" data-act="ontoSel" data-v="' + esc(c.name) + '" data-id="' + c.id + '" style="cursor:pointer" opacity="' + (dim ? 0.2 : 1) + '">' +
+        '<title>' + esc(c.name + ' · ' + c.kind + ' · ' + c.n) + '</title>' +
+        '<circle cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="' + (isSel ? 4 : (isNear ? 3.2 : 2.8)) + '" fill="' + (isSel ? 'var(--accent)' : color) + '"/>' +
+        '<text class="cw-glbl" x="' + (p[0] + 6).toFixed(1) + '" y="' + (p[1] + 2.6).toFixed(1) + '" font-size="7.6">' + esc(nm) + '</text></g>';
+    }));
+    return '<svg class="cw-onto" viewBox="0 0 ' + W0 + ' ' + H0 + '" role="img" aria-label="Граф классов онтологии по полосам">' + heads + edges + nodes + '</svg>';
+  }
+
+  function attachOnto2D() {
+    const cv = document.querySelector('.cw-main .cw-chartpad'); const svg = cv && cv.querySelector('.cw-onto'); if (!cv || !svg) return;
+    const apply = () => { svg.style.transformOrigin = '50% 50%'; svg.style.transform = 'translate(' + VIEW.onto2d.panX + 'px,' + VIEW.onto2d.panY + 'px) scale(' + VIEW.onto2d.zoom + ')'; };
+    apply();
+    if (cv.__bound2d) return;
+    cv.__bound2d = true;
+    cv.style.overflow = 'hidden'; cv.style.cursor = 'grab'; cv.style.touchAction = 'none';
+    let drag = null, moved = false;
+    cv.addEventListener('pointerdown', (ev) => { drag = { x: ev.clientX, y: ev.clientY }; moved = false; });
+    cv.addEventListener('pointermove', (ev) => {
+      if (!drag) return;
+      const dx = ev.clientX - drag.x, dy = ev.clientY - drag.y;
+      if (Math.abs(dx) + Math.abs(dy) > 4) moved = true;
+      VIEW.onto2d.panX += dx; VIEW.onto2d.panY += dy; drag.x = ev.clientX; drag.y = ev.clientY; apply();
+    });
+    cv.addEventListener('pointerup', () => { drag = null; const m = moved; setTimeout(() => { moved = false; }, 0); cv.__moved = m; });
+    cv.addEventListener('click', (ev) => { if (cv.__moved) { ev.stopPropagation(); ev.preventDefault(); cv.__moved = false; } }, true);
+    cv.addEventListener('wheel', (ev) => { ev.preventDefault(); VIEW.onto2d.zoom = Math.max(0.6, Math.min(3, VIEW.onto2d.zoom * (ev.deltaY < 0 ? 1.08 : 0.93))); apply(); }, { passive: false });
+  }
+
+  /* ============================================================
+     ОНТОЛОГИЯ · 3D (canvas, слои по цилиндру, авто-вращение)
+     ============================================================ */
+  let onto3dPos = null;
+  function getOnto3DPos() {
+    if (onto3dPos) return onto3dPos;
+    const cols = O.layers.map((l, li) => ({ l, li, items: O.classes.filter((c) => c.layer === l.id) }));
+    const R = 168, pos = {};
     cols.forEach((col) => {
-      col.items.forEach((c) => {
-        const p = pos[c.id];
-        const isSel = !!(selClass && c.id === selClass.id);
-        const isNear = near.has(c.id);
-        const dim = layerF !== 'all' && c.layer !== layerF && !isSel && !isNear;
-        const color = LAYER_COLORS[c.layer] || '#8A93A3';
-        const nm = c.name.length > 18 ? c.name.slice(0, 17) + '…' : c.name;
-        nodes += '<g class="' + (isSel ? 'sel' : (isNear ? 'near' : '')) + '" data-act="ontoSel" data-v="' + esc(c.name) + '" data-id="' + c.id + '" style="cursor:pointer" opacity="' + (dim ? 0.2 : 1) + '">' +
-          '<title>' + esc(c.name + ' · ' + c.kind + ' · ' + c.n) + '</title>' +
-          '<circle cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="' + (isSel ? 4 : (isNear ? 3.2 : 2.8)) + '" fill="' + (isSel ? 'var(--accent)' : color) + '"/>' +
-          '<text class="cw-glbl" x="' + (p[0] + 6).toFixed(1) + '" y="' + (p[1] + 2.6).toFixed(1) + '" font-size="7.6">' + esc(nm) + '</text></g>';
+      const a = -Math.PI / 2 + col.li * 2 * Math.PI / cols.length;
+      const n = col.items.length;
+      col.items.forEach((c, ri) => {
+        const rr = R + ((hashStr(c.id) % 13) - 6) * 2.4 + (ri % 2) * 7;
+        pos[c.id] = { x: Math.cos(a) * rr, y: ((n - 1) / 2 - ri) * 17 - 8, z: Math.sin(a) * rr, c };
       });
     });
-    return '<svg class="cw-onto" viewBox="0 0 ' + W0 + ' ' + H0 + '" role="img" aria-label="Граф классов онтологии по полосам">' + heads + edges + nodes + '</svg>';
+    onto3dPos = { pos, cols };
+    return onto3dPos;
+  }
+  function rot3(x, y, z, yaw, pitch) {
+    const cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch);
+    const x1 = x * cy - z * sy;
+    const z1 = x * sy + z * cy;
+    const y2 = y * cp - z1 * sp;
+    const z2 = y * sp + z1 * cp;
+    return [x1, y2, z2];
+  }
+  function cssColors() {
+    const el = document.querySelector('.cw'); const cs = el ? getComputedStyle(el) : null;
+    const g = (n, d) => { const x = cs ? cs.getPropertyValue(n).trim() : ''; return x || d; };
+    return { ink: g('--ink', '#17171C'), line: g('--line2', '#DCDCE2'), accent: g('--accent', '#FF5A1F'), muted: g('--muted', '#6C6C78'), surface: g('--surface', '#FFFFFF'), soft: g('--accent-soft', '#FFF1EA'), dim: g('--dim', '#A1A1AC') };
+  }
+  function canvasLabel(ctx, text, x, y, bg, border, ink) {
+    ctx.font = '600 10px Onest, system-ui, sans-serif';
+    const tw = ctx.measureText(text).width;
+    const bx = Math.max(6, Math.min(x - tw / 2 - 7, 99999)), by = y;
+    ctx.fillStyle = bg; ctx.strokeStyle = border; ctx.lineWidth = 1;
+    ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(bx, by, tw + 14, 19, 6); else ctx.rect(bx, by, tw + 14, 19);
+    ctx.fill(); ctx.stroke();
+    ctx.fillStyle = ink; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+    ctx.fillText(text, bx + 7, by + 10);
+  }
+  function drawOnto3D(cv) {
+    if (!cv) cv = document.getElementById('onto3d'); if (!cv) return;
+    const cw = cv.clientWidth || 720, ch = cv.clientHeight || 470;
+    const dpr = window.devicePixelRatio || 1;
+    if (cv.width !== Math.round(cw * dpr) || cv.height !== Math.round(ch * dpr)) { cv.width = Math.round(cw * dpr); cv.height = Math.round(ch * dpr); }
+    const ctx = cv.getContext('2d'); if (!ctx) return;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, cw, ch);
+    const col = cssColors();
+    const layerF = st().ontoLayer || 'all';
+    const sel = O.classes.find((c) => c.name === st().ontoSel);
+    const selId = sel ? sel.id : '';
+    const near = new Set();
+    if (sel) O.relations.forEach((r0) => { if (r0.s === sel.id) near.add(r0.t); if (r0.t === sel.id) near.add(r0.s); });
+    const P = getOnto3DPos();
+    const fit = (Math.min(cw, ch) / 400) * VIEW.onto.zoom;
+    const f = 680;
+    const project = (p) => { const r = rot3(p.x, p.y, p.z, VIEW.onto.yaw, VIEW.onto.pitch); const persp = f / (f + r[2] + 230); return { x: cw / 2 + r[0] * fit * persp * 1.55, y: ch / 2 + r[1] * fit * persp * 1.55, z: r[2], k: persp }; };
+    const proj = {};
+    Object.keys(P.pos).forEach((id) => { proj[id] = project(P.pos[id]); });
+    /* рёбра */
+    O.relations.forEach((r0) => {
+      const a = proj[r0.s], b = proj[r0.t]; if (!a || !b) return;
+      const touches = sel && (r0.s === sel.id || r0.t === sel.id);
+      const inLayer = layerF === 'all' || (clsById[r0.s] || {}).layer === layerF || (clsById[r0.t] || {}).layer === layerF;
+      ctx.strokeStyle = touches ? col.accent : col.line;
+      ctx.lineWidth = touches ? 1.5 : 0.7;
+      ctx.globalAlpha = touches ? 0.85 : (inLayer ? 0.24 : 0.05);
+      ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+    });
+    ctx.globalAlpha = 1;
+    /* узлы (дальние сначала) */
+    const items = O.classes.map((c) => ({ c, q: proj[c.id] })).sort((a, b) => b.q.z - a.q.z);
+    items.forEach((it) => {
+      const c = it.c, q = it.q;
+      const isSel = c.id === selId;
+      const isNear = near.has(c.id);
+      const dim = layerF !== 'all' && c.layer !== layerF && !isSel && !isNear;
+      const rr = Math.max(1.8, 4.6 * q.k * (0.82 + (VIEW.onto.zoom - 0.6) * 0.28));
+      ctx.globalAlpha = dim ? 0.16 : 1;
+      ctx.beginPath(); ctx.arc(q.x, q.y, isSel ? rr + 2.2 : rr, 0, Math.PI * 2);
+      ctx.fillStyle = isSel ? col.accent : (LAYER_COLORS[c.layer] || '#8A93A3'); ctx.fill();
+      if (isSel || isNear) { ctx.strokeStyle = isSel ? col.accent : col.ink; ctx.lineWidth = isSel ? 1.6 : 0.7; ctx.stroke(); }
+      if (cv.__hover === c.id) { ctx.strokeStyle = col.accent; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.arc(q.x, q.y, rr + 3.5, 0, Math.PI * 2); ctx.stroke(); }
+    });
+    ctx.globalAlpha = 1;
+    /* подписи полос */
+    P.cols.forEach((colx) => {
+      const n = colx.items.length;
+      const top = project({ x: Math.cos(-Math.PI / 2 + colx.li * 2 * Math.PI / P.cols.length) * 168, y: (n - 1) / 2 * 17 + 22, z: Math.sin(-Math.PI / 2 + colx.li * 2 * Math.PI / P.cols.length) * 168 });
+      const on = layerF === 'all' || layerF === colx.l.id;
+      ctx.globalAlpha = on ? 0.95 : 0.3;
+      ctx.font = '650 9.5px Onest, system-ui, sans-serif';
+      ctx.fillStyle = LAYER_COLORS[colx.l.id] || col.muted;
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(LAYER_SHORT[colx.l.id] || colx.l.id, top.x, top.y);
+    });
+    ctx.globalAlpha = 1;
+    /* всплывающие подписи */
+    const showFor = (c) => (cv.__hover === c.id) || (sel && c.id === selId);
+    items.forEach((it) => {
+      const c = it.c;
+      if (!showFor(c)) return;
+      const txt = c.name.length > 30 ? c.name.slice(0, 29) + '…' : c.name;
+      canvasLabel(ctx, txt, it.q.x, it.q.y + 12, col.surface, col.accent, col.ink);
+    });
+    /* точки для кликов */
+    const pts = [];
+    Object.keys(P.pos).forEach((id) => { const q = proj[id]; pts.push({ id, name: P.pos[id].c.name, x: q.x, y: q.y, r: 10 }); });
+    cv.__pts = pts;
+    if (!cv.__bound) {
+      cv.__bound = true;
+      cv.style.touchAction = 'none';
+      const hit = (ev) => {
+        const r0 = cv.getBoundingClientRect();
+        const x = ev.clientX - r0.left, y = ev.clientY - r0.top;
+        let best = null, bd = 144;
+        (cv.__pts || []).forEach((p) => { const d = (p.x - x) * (p.x - x) + (p.y - y) * (p.y - y); if (d < bd) { bd = d; best = p; } });
+        return best;
+      };
+      cv.addEventListener('pointerdown', (ev) => { cv.__drag = { x: ev.clientX, y: ev.clientY, moved: false }; try { cv.setPointerCapture(ev.pointerId); } catch (e) {} cv.style.cursor = 'grabbing'; });
+      cv.addEventListener('pointermove', (ev) => {
+        const d = cv.__drag;
+        if (d) {
+          const dx = ev.clientX - d.x, dy = ev.clientY - d.y;
+          if (Math.abs(dx) + Math.abs(dy) > 3) d.moved = true;
+          VIEW.onto.yaw += dx * 0.008;
+          VIEW.onto.pitch = Math.max(-0.25, Math.min(1.15, VIEW.onto.pitch + dy * 0.005));
+          d.x = ev.clientX; d.y = ev.clientY;
+          drawOnto3D(cv);
+        } else {
+          const h = hit(ev); const id = h ? h.id : null;
+          if (id !== cv.__hover) { cv.__hover = id; cv.style.cursor = id ? 'pointer' : 'grab'; drawOnto3D(cv); }
+        }
+      });
+      cv.addEventListener('pointerup', (ev) => {
+        const d = cv.__drag; cv.__drag = null; cv.style.cursor = 'grab';
+        if (d && !d.moved) {
+          const h = hit(ev);
+          if (h) { window.ST.hr.ontoSel = h.name; window.ST.modal = { key: 'ontoClass', ds: { id: h.id } }; if (window.APP_RERENDER) window.APP_RERENDER(); }
+        }
+      });
+      cv.addEventListener('pointerleave', () => { if (cv.__hover) { cv.__hover = null; drawOnto3D(cv); } });
+      cv.addEventListener('wheel', (ev) => { ev.preventDefault(); VIEW.onto.zoom = Math.max(0.55, Math.min(2.6, VIEW.onto.zoom * (ev.deltaY < 0 ? 1.09 : 0.92))); drawOnto3D(cv); }, { passive: false });
+    }
+    if (!cv.__loop) {
+      cv.__loop = true;
+      let last = 0;
+      const loop = (ts) => {
+        if (!document.body.contains(cv)) return;
+        if (ts - last > 32) {
+          last = ts;
+          if (st().ontoSpin && !cv.__drag) { VIEW.onto.yaw += 0.0032; }
+          drawOnto3D(cv);
+        }
+        requestAnimationFrame(loop);
+      };
+      requestAnimationFrame(loop);
+    }
+  }
+
+  function layerLegend() {
+    const layerF = st().ontoLayer || 'all';
+    return O.layers.map((l) => {
+      const n = O.classes.filter((c) => c.layer === l.id).length;
+      return '<div class="cw-lrow click' + (layerF === l.id ? ' sel' : '') + '" data-act="ontoLayerPick" data-v="' + l.id + '"><span class="nm"><i class="cdot" style="background:' + (LAYER_COLORS[l.id] || '#8A93A3') + '"></i>' + esc(l.label) + '</span><span class="gap"></span><span class="vl"><b>' + n + '</b></span></div>';
+    }).join('');
+  }
+  function ontoSelCard() {
+    const sel = O.classes.find((c) => c.name === st().ontoSel);
+    if (!sel) return '<div class="cw-note" style="padding:6px 0">Кликните узел в графе (2D или 3D) или полосу — покажем класс: полоса, свойства, связи и записи памяти.</div>';
+    const l = layerById(sel.layer);
+    const mem = M.nodes.filter((n) => (n.links || []).indexOf(sel.id) >= 0).length;
+    return '<div class="cw-memcard"><div class="cw-memhead"><span class="cw-badge">' + esc(sel.kind) + '</span><span class="cw-mbadge" style="color:' + (LAYER_COLORS[sel.layer] || 'var(--muted)') + '">' + esc(l ? l.label : sel.layer) + '</span></div><b class="cw-mtitle">' + esc(sel.name) + '</b><div class="cw-mnote">' + esc(sel.desc) + '</div><div class="cw-fields"><div><span>Экземпляров</span><b>' + sel.n + '</b></div><div><span>Записей памяти</span><b>' + mem + '</b></div></div>' + ((sel.props || []).length ? '<div class="cw-note">Свойства: ' + esc(sel.props.map((p) => p.id + ': ' + p.type).join(', ')) + '</div>' : '') + '<div class="acts"><button class="cw-btn sm" data-modal="ontoClass" data-id="' + sel.id + '">Карточка</button><button class="cw-btn sm" data-act="gotoMemory">В память</button></div></div>';
   }
 
   function classesList() {
@@ -122,19 +323,56 @@
       ['InterviewShape', 'candidate, date, status ∈ 3, score 0–100'],
       ['SourceShape', 'name, count ≥ 0, hired ≥ 0'],
       ['MemoryRecordShape', 'kind ∈ {семантическая, эпизодическая}, at, src']
-    ].map((x) => '<div class="cw-lrow col"><div class="top"><span class="nm">' + x[0] + '</span><span class="gap"></span>' + '<span class="cw-badge ok">✓</span></div><div class="sub" style="white-space:normal">' + esc(x[1]) + '</div></div>').join('');
+    ].map((x) => '<div class="cw-lrow col"><div class="top"><span class="nm">' + x[0] + '</span><span class="gap"></span><span class="cw-badge ok">✓</span></div><div class="sub" style="white-space:normal">' + esc(x[1]) + '</div></div>').join('');
     const stdTiles = '<div class="cw-stdlist">' + O.standards.map((s) => '<div class="cw-stdrow" title="' + esc(s.what) + '"><b>' + esc(s.id) + '</b><span>' + esc(s.what) + '</span></div>').join('') + '</div>';
     return { stepsHtml, layersHtml, shacl, stdTiles };
   }
 
   function ontology() {
     const layerF = st().ontoLayer || 'all';
-    const mode = st().ontoMode || 'Граф';
+    const mode = st().ontoMode || '2D';
     const sel = st().ontoSel || '';
-    const selClass = O.classes.find((c) => c.name === sel);
     const rel = st().ontoRel || 'Связи';
     const v = O.validation || {};
     const chain = chainView();
+    const spin = st().ontoSpin !== false;
+    let body = '';
+    if (mode === '2D') {
+      body = `
+      <div class="cw-grid">
+        <div class="s7 cw-col">
+          ${W.w('Граф классов по полосам · 2D', `<div class="cw-chartpad">${graphSvg()}</div>`, { sub: O.classes.length + ' классов · ' + O.relations.length + ' связей', f: `<span>${sel ? 'Выбран: ' + esc(sel) : 'Тяните — сдвиг · колесо — масштаб · клик — класс'}</span><a class="cw-link" data-set="hr.ontoMode=3D">3D →</a>` })}
+          ${W.w(rel, `<div class="cw-list cw-rellist">${relRows()}</div>`, { h: W.seg(['Связи', 'Триплеты'], rel, 'hr.ontoRel'), sub: rel === 'Связи' ? (sel ? 'связи: ' + esc(sel) : 'первые 5 из ' + O.relations.length) : O.triples.length + ' примеров', f: rel === 'Связи' && !sel ? '<span>Клик по классу — все его связи</span>' : '' })}
+        </div>
+        <div class="s5 cw-col">
+          ${W.w('Классы', classesList(), { sub: layerF === 'all' ? O.classes.length + ' классов' : layerLabel(layerF), f: '<span>Группировка по полосам · клик — карточка класса</span>' })}
+          ${W.w('Стандарты и проверка', `<div class="cw-valrow"><span class="cw-badge ok">SHACL TBox+ABox ✓</span><span class="cw-badge ok">negative test ✓</span><span class="vl">${esc((O.source || '').split(' · ')[0])}</span></div>${chain.stdTiles}`, { sub: '8 стандартов' })}
+        </div>
+      </div>`;
+    } else if (mode === '3D') {
+      body = `
+      <div class="cw-grid">
+        <div class="s8 cw-col">
+          ${W.w('Граф классов · 3D', `<div class="cw-cvbar"><button class="cw-btn sm ${spin ? 'primary' : 'ghost'}" data-act="ontoSpin">вращение: ${spin ? 'авто' : 'выкл'}</button><button class="cw-btn sm ghost" data-act="ontoReset">сброс вида</button><span class="hint">тяните — поворот · колесо — масштаб · клик — класс</span></div><canvas id="onto3d" class="cw-onto3d"></canvas>`, { sub: O.classes.length + ' классов · ' + O.relations.length + ' связей · 9 полос', f: `<span>${sel ? 'Выбран: ' + esc(sel) : 'Полосы — колонки на цилиндре; клик по узлу — карточка класса'}</span><a class="cw-link" data-set="hr.ontoMode=2D">2D →</a>` })}
+        </div>
+        <div class="s4 cw-col">
+          ${W.w('Полосы', `<div class="cw-list cw-legend">${layerLegend()}</div>`, { sub: '9 полос · клик — фильтр' })}
+          ${W.w('Выбрано', ontoSelCard(), { sub: sel ? 'класс' : 'не выбрано' })}
+        </div>
+      </div>`;
+    } else {
+      body = `
+      <div class="cw-grid">
+        <div class="s7 cw-col">
+          ${W.w('Цепочка найма: от источника до выхода', `<div class="cw-chain">${chain.stepsHtml}</div>`, { sub: '312 откликов → 11 офферов → 8 выходов', f: '<span>Конверсия отклик → оффер 3,5% · узкое место скрининг → интервью 43%</span><a class="cw-link" data-set="hr.ontoMode=2D">К графу →</a>' })}
+          ${W.w('Классы по полосам', `<div class="cw-list">${chain.layersHtml}</div>`, { sub: O.layers.length + ' полос · ' + O.classes.length + ' классов', f: '<span>Клик по полосе — фильтр графа</span>' })}
+        </div>
+        <div class="s5 cw-col">
+          ${W.w('SHACL-контракты ядра', `<div class="cw-list">${chain.shacl}</div>`, { sub: '5 форм · pyshacl OK', f: '<span>ABox: ' + fmtN(v.aboxTriples || 0) + ' триплетов · TBox: ' + fmtN(v.tboxTriples || 0) + '</span>' })}
+          ${W.w('Стандарты', `${chain.stdTiles}`, { sub: '8 стандартов' })}
+        </div>
+      </div>`;
+    }
     return `
     <div class="cw" data-theme="${window.ST.theme}">
       ${W.rail(W.RAIL_HR, 'ontology', 'ОР', 'hr')}
@@ -154,7 +392,7 @@
               ${W.filter('Полоса', layerF === 'all' ? 'Все ' + O.layers.length : layerLabel(layerF), 'hr.ontoLayer')}
               ${sel ? '<button class="cw-chip active" data-act="ontoClear">Класс: <b>' + esc(sel) + '</b> ' + ic('x', 12) + '</button>' : '<button class="cw-filter" data-act="ontoClear">' + ic('filter', 13) + ' Сбросить выбор</button>'}
               <div class="sp"></div>
-              ${W.seg(['Граф', 'Цепочка'], mode, 'hr.ontoMode')}
+              ${W.seg(['2D', '3D', 'Цепочка'], mode, 'hr.ontoMode')}
             </div>
             <div class="cw-kpis k4">
               ${W.kpi('Классов', String(O.classes.length), '', 'TBox · ' + O.layers.length + ' полос · SHACL ✓')}
@@ -162,27 +400,7 @@
               ${W.kpi('Экземпляров', fmtN(v.aboxTriples || 0), 'триплетов', 'ABox из демо-данных · pyshacl ✓')}
               ${W.kpi('Стандартов', String(O.standards.length), '', 'HR Open · ESCO · O*NET · ISO 30414')}
             </div>
-            ${mode === 'Граф' ? `
-            <div class="cw-grid">
-              <div class="s7 cw-col">
-                ${W.w('Граф классов по полосам', `<div class="cw-chartpad">${graphSvg()}</div>`, { sub: O.classes.length + ' классов · ' + O.relations.length + ' связей', f: `<span>${sel ? 'Выбран: ' + esc(sel) : 'Клик по классу — свойства, связи и записи памяти'}</span><a class="cw-link" data-set="hr.ontoMode=Цепочка">Цепочка найма →</a>` })}
-                ${W.w(rel, `<div class="cw-list cw-rellist">${relRows()}</div>`, { h: W.seg(['Связи', 'Триплеты'], rel, 'hr.ontoRel'), sub: rel === 'Связи' ? (sel ? 'связи: ' + esc(sel) : 'первые 5 из ' + O.relations.length) : O.triples.length + ' примеров', f: rel === 'Связи' && !sel ? '<span>Клик по классу — все его связи</span>' : '' })}
-              </div>
-              <div class="s5 cw-col">
-                ${W.w('Классы', classesList(), { sub: layerF === 'all' ? O.classes.length + ' классов' : layerLabel(layerF), f: '<span>Группировка по полосам · клик — карточка класса</span>' })}
-                ${W.w('Стандарты и проверка', `<div class="cw-valrow"><span class="cw-badge ok">SHACL TBox+ABox ✓</span><span class="cw-badge ok">negative test ✓</span><span class="vl">${esc((O.source || '').split(' · ')[0])}</span></div>${chain.stdTiles}`, { sub: '8 стандартов' })}
-              </div>
-            </div>` : `
-            <div class="cw-grid">
-              <div class="s7 cw-col">
-                ${W.w('Цепочка найма: от источника до выхода', `<div class="cw-chain">${chain.stepsHtml}</div>`, { sub: '312 откликов → 11 офферов → 8 выходов', f: '<span>Конверсия отклик → оффер 3,5% · узкое место скрининг → интервью 43%</span><a class="cw-link" data-set="hr.ontoMode=Граф">К графу →</a>' })}
-                ${W.w('Классы по полосам', `<div class="cw-list">${chain.layersHtml}</div>`, { sub: O.layers.length + ' полос · ' + O.classes.length + ' классов', f: '<span>Клик по полосе — фильтр графа</span>' })}
-              </div>
-              <div class="s5 cw-col">
-                ${W.w('SHACL-контракты ядра', `<div class="cw-list">${chain.shacl}</div>`, { sub: '5 форм · pyshacl OK', f: '<span>ABox: ' + fmtN(v.aboxTriples || 0) + ' триплетов · TBox: ' + fmtN(v.tboxTriples || 0) + '</span>' })}
-                ${W.w('Стандарты', `${chain.stdTiles}`, { sub: '8 стандартов' })}
-              </div>
-            </div>`}
+            ${body}
           </main>
           ${W.sheetAI({
             domain: 'hr', screen: 'ontology',
@@ -194,7 +412,9 @@
     </div>`;
   }
 
-  /* ================= ПАМЯТЬ ================= */
+  /* ============================================================
+     ПАМЯТЬ · лента
+     ============================================================ */
   const catOf = (t) => {
     const l = t.toLowerCase();
     if (/отказ|отклонён|отклонен|не пройден|не совпали/.test(l)) return 'Отказ';
@@ -211,14 +431,10 @@
     if (p.indexOf('Октябрь') === 0) return ['2026-10-01', '2026-11-24'];
     return ['2026-09-01', '2026-12-31'];
   };
-  function stageBaseList(type, r) {
-    return H.feed.filter((e) => e.date >= r[0] && e.date <= r[1] && (type === 'Все' || catOf(e.text) === type));
-  }
-
   function memoryList() {
     const stage = st().memStage, type = st().memType || 'Все';
     const r = periodRange();
-    const base = stageBaseList(type, r);
+    const base = H.feed.filter((e) => e.date >= r[0] && e.date <= r[1] && (type === 'Все' || catOf(e.text) === type));
     const filtered = base.filter((e) => stage === 'Все' || e.stage === stage);
     const sorted = filtered.slice().sort((a, b) => (b.date + b.id).localeCompare(a.date + a.id));
     const PAGE = 12;
@@ -258,7 +474,7 @@
     const t0 = sel ? M.topics.find((t) => t.id === sel.topic) : null;
     const body = sel
       ? '<div class="cw-memcard"><div class="cw-memhead"><span class="cw-badge ' + (isSem(sel.kind) ? 'warn' : '') + '">' + esc(sel.kind) + '</span><span class="cw-mbadge" style="color:' + (t0 ? t0.color : 'var(--muted)') + '">' + esc(t0 ? t0.label : sel.topic) + '</span></div><b class="cw-mtitle">' + esc(sel.label) + '</b><div class="cw-mnote">' + esc(sel.note) + '</div><div class="cw-fields"><div><span>Дата</span><b>' + esc(sel.at) + '</b></div><div><span>Источник</span><b>' + esc(sel.src) + '</b></div></div>' + ((sel.links || []).length ? '<div class="cw-note">Классы онтологии: ' + esc(sel.links.map(clsName).join(', ')) + '</div>' : '') + '<div class="acts"><button class="cw-btn sm" data-modal="memRecord" data-id="' + esc(sel.id) + '">Карточка</button><button class="cw-btn sm" data-set="hr.memView=Лента">В ленте</button></div></div>'
-      : '<div class="cw-note" style="padding:6px 0">Кликните узел на дереве или тему слева — покажем запись памяти: тип, дату, источник, провенанс и связи с классами онтологии.</div>';
+      : '<div class="cw-note" style="padding:6px 0">Кликните узел на дереве или тему — покажем запись памяти: тип, дату, источник, провенанс и связи с классами онтологии.</div>';
     return { topicsHtml, body };
   }
 
@@ -302,6 +518,8 @@
       </div>`;
     } else {
       const T = memoryTreeView();
+      const mm = st().memMode || '2D';
+      const spin = st().memSpin !== false;
       filters = `
         <div class="cw-filters">
           ${W.seg(['Лента', 'Дерево'], view, 'hr.memView')}
@@ -318,10 +536,10 @@
       </div>`;
       grid = `<div class="cw-grid">
         <div class="s8 cw-col">
-          ${W.w('Дерево памяти', `<canvas id="memTree" class="cw-memcanvas"></canvas>`, { sub: '2D · темы → записи', f: '<span>Корень — компания, ветви — темы, точки — записи; цвет = тема, размер = тип записи</span>' })}
+          ${W.w('Дерево памяти · ' + mm, `<div class="cw-cvbar">${W.seg(['2D', '3D'], mm, 'hr.memMode')}${mm === '3D' ? '<button class="cw-btn sm ' + (spin ? 'primary' : 'ghost') + '" data-act="memSpin">вращение: ' + (spin ? 'авто' : 'выкл') + '</button>' : ''}<button class="cw-btn sm ghost" data-act="memReset">сброс вида</button><span class="hint">${mm === '3D' ? 'тяните — поворот · колесо — масштаб · клик — запись' : 'тяните — сдвиг · колесо — масштаб · клик — запись'}</span></div><canvas id="memTree" class="cw-memcanvas"></canvas>`, { sub: '2D/3D · темы → записи', f: '<span>Корень — компания, ветви — темы, точки — записи; цвет = тема, размер = тип записи</span>' })}
         </div>
         <div class="s4 cw-col">
-          ${W.w('Темы памяти', `<div class="cw-list">${T.topicsHtml}</div>`, { sub: v.topics + ' тем · клик — фильтр', f: '<span>Ветви: ' + M.topics.map((t) => t.label).slice(0, 4).join(' · ') + '…</span>' })}
+          ${W.w('Темы памяти', `<div class="cw-list cw-topiclist">${T.topicsHtml}</div>`, { sub: v.topics + ' тем · клик — фильтр', f: '<span>Ветви: ' + M.topics.map((t) => t.label).slice(0, 4).join(' · ') + '…</span>' })}
           ${W.w('Запись', T.body, { sub: 'выбрано' })}
         </div>
       </div>`;
@@ -341,7 +559,7 @@
           </main>
           ${W.sheetAI({
             domain: 'hr', screen: 'memory',
-            chat: W.bubbleAI('В памяти <b>' + fmtN(v.total) + ' записей</b>: ' + v.semantic + ' семантических (сущности, факты, правила, решения — ' + k['сущность'] + '/' + k['факт'] + '/' + k['правило'] + '/' + k['решение'] + ') и ' + fmtN(v.episodic) + ' эпизодических событий. 10 тем, провенанс у каждой записи.', '<span>всего <b>' + fmtN(v.total) + '</b></span><span>семантика <b>' + v.semantic + '</b></span><span>эпизоды <b>' + fmtN(v.episodic) + '</b></span>'),
+            chat: W.bubbleAI('В памяти <b>' + fmtN(v.total) + ' записей</b>: ' + v.semantic + ' семантических (сущности, факты, правила, решения — ' + k['сущность'] + '/' + k['факт'] + '/' + k['правило'] + '/' + k['решение'] + ') и ' + fmtN(v.episodic) + ' эпизодических событий. ' + v.topics + ' тем, провенанс у каждой записи.', '<span>всего <b>' + fmtN(v.total) + '</b></span><span>семантика <b>' + v.semantic + '</b></span><span>эпизоды <b>' + fmtN(v.episodic) + '</b></span>'),
             sugg: ['Что в памяти?', 'Где узкое место?', 'Какие вакансии под угрозой?']
           })}
         </div>
@@ -349,21 +567,14 @@
     </div>`;
   }
 
-  /* ---------- canvas: дерево памяти ---------- */
-  function drawMemoryTree() {
-    const cv = document.getElementById('memTree'); if (!cv) return;
-    const cw = cv.clientWidth || 640, ch = cv.clientHeight || 500;
-    const dpr = window.devicePixelRatio || 1;
-    cv.width = Math.round(cw * dpr); cv.height = Math.round(ch * dpr);
-    const ctx = cv.getContext('2d'); if (!ctx) return;
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    const cwEl = document.querySelector('.cw');
-    const cs = cwEl ? getComputedStyle(cwEl) : null;
-    const col = (n, d) => { const x = cs ? cs.getPropertyValue(n).trim() : ''; return x || d; };
-    const ink = col('--ink', '#17171C'), line = col('--line2', '#DCDCE2'), accent = col('--accent', '#FF5A1F'), muted = col('--muted', '#6C6C78'), surface = col('--surface', '#FFFFFF');
-    ctx.clearRect(0, 0, cw, ch);
+  /* ============================================================
+     ПАМЯТЬ · дерево (canvas 2D/3D, вращение, drag, zoom, hover, клик)
+     ============================================================ */
+  let memCache = { key: null };
+  function getMemLayout() {
     const scope = st().memScope || 'Все', topicF = st().memTopic || 'all';
-    const sel = st().memNode;
+    const key = scope + '|' + topicF;
+    if (memCache.key === key) return memCache;
     const all = M.nodes;
     const pool = all.filter((n) => {
       if (n.id === 'root') return true;
@@ -375,109 +586,186 @@
     });
     const poolIds = new Set(pool.map((n) => n.id));
     const topics = M.topics.filter((t) => topicF === 'all' || t.id === topicF);
-    const cx = cw / 2, cy = ch / 2;
-    const minD = Math.min(cw, ch);
-    const R1 = minD * 0.16, R2 = minD * 0.46;
-    const pos = new Map();
-    pos.set('root', { x: cx, y: cy });
-    const hub = {};
+    const R1 = 112, R2 = 215;
+    const base = new Map();
+    base.set('root', { x: 0, y: 0, z: 0 });
+    const hubs = {};
     topics.forEach((t, i) => {
       const a = -Math.PI / 2 + i * 2 * Math.PI / Math.max(1, topics.length);
-      hub[t.id] = { x: cx + Math.cos(a) * R1, y: cy + Math.sin(a) * R1, a };
-      if (poolIds.has('tp:' + t.id)) pos.set('tp:' + t.id, { x: hub[t.id].x, y: hub[t.id].y });
+      hubs[t.id] = { a, x: Math.cos(a) * R1, z: Math.sin(a) * R1 };
+      if (poolIds.has('tp:' + t.id)) base.set('tp:' + t.id, { x: hubs[t.id].x, y: 0, z: hubs[t.id].z });
     });
     const byTopic = {};
     pool.forEach((n) => { if (n.id === 'root' || n.id.indexOf('tp:') === 0) return; (byTopic[n.topic] = byTopic[n.topic] || []).push(n); });
     const span = topics.length <= 1 ? Math.PI * 1.55 : (Math.PI * 2 / topics.length) * 0.84;
     Object.keys(byTopic).forEach((tid) => {
       const arr = byTopic[tid];
-      const h = hub[tid] || { a: 0, x: cx, y: cy };
+      const h = hubs[tid] || { a: 0, x: 0, z: 0 };
       arr.forEach((n, i) => {
         const fr = arr.length === 1 ? 0.5 : i / (arr.length - 1);
-        const jitter = ((n.id.charCodeAt(n.id.length - 1) % 9) - 4) * 0.004;
+        const jitter = ((hashStr(n.id) % 9) - 4) * 0.004;
         const ang = h.a + span * (fr - 0.5) + jitter;
         const sem = isSem(n.kind);
-        const rad = sem ? (R1 + 20 + (i % 5) * 8) : (R1 + 26 + fr * (R2 - R1 - 28) + ((i % 3) * 5));
-        pos.set(n.id, { x: cx + Math.cos(ang) * rad, y: cy + Math.sin(ang) * rad });
+        const rad = sem ? (R1 + 24 + (hashStr(n.id) % 5) * 7) : (R1 + 28 + fr * (R2 - R1 - 26) + ((hashStr(n.id) % 3) * 4));
+        const y3 = sem
+          ? (n.kind === 'сущность' ? -22 : n.kind === 'правило' ? 14 : n.kind === 'решение' ? 24 : -8)
+          : (((hashStr(n.id) % 61) - 30) / 30) * 24;
+        base.set(n.id, { x: Math.cos(ang) * rad, y: y3, z: Math.sin(ang) * rad });
       });
     });
+    memCache = { key, pool, base, hubs, topics };
+    return memCache;
+  }
+
+  function drawMemoryTree() {
+    const cv = document.getElementById('memTree'); if (!cv) return;
+    const cw = cv.clientWidth || 640, ch = cv.clientHeight || 470;
+    const dpr = window.devicePixelRatio || 1;
+    if (cv.width !== Math.round(cw * dpr) || cv.height !== Math.round(ch * dpr)) { cv.width = Math.round(cw * dpr); cv.height = Math.round(ch * dpr); }
+    const ctx = cv.getContext('2d'); if (!ctx) return;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, cw, ch);
+    const col = cssColors();
+    const mode = st().memMode || '2D';
+    const sel = st().memNode;
+    const L = getMemLayout();
+    const colorOf = Object.fromEntries(M.topics.map((t) => [t.color || t.id, t.color]));
+    const topicColor = Object.fromEntries(M.topics.map((t) => [t.id, t.color]));
+    const is3 = mode === '3D';
+    const scale = is3 ? (Math.min(cw, ch) / 520) * VIEW.mem.zoom3 * 1.45 : VIEW.mem.zoom2;
+    const f = 700;
+    const project = (p) => {
+      if (!is3) return { x: cw / 2 + p.x * scale + VIEW.mem.panX, y: ch / 2 + p.z * scale + VIEW.mem.panY, z: 0, k: 1 };
+      const r = rot3(p.x, p.y, p.z, VIEW.mem.yaw, VIEW.mem.pitch);
+      const k = f / (f + r[2] + 260);
+      return { x: cw / 2 + r[0] * scale * k * 2.3, y: ch / 2 + r[1] * scale * k * 2.3, z: r[2], k };
+    };
+    const proj = new Map();
+    L.pool.forEach((n) => { const p = L.base.get(n.id); if (p) proj.set(n.id, project(p)); });
     /* рёбра */
-    ctx.lineWidth = 0.7;
-    pool.forEach((n) => {
+    L.pool.forEach((n) => {
       if (n.id === 'root') return;
-      const p = pos.get(n.id); if (!p) return;
+      const p = proj.get(n.id); if (!p) return;
       let pp = null;
-      if (n.id.indexOf('tp:') === 0) pp = pos.get('root');
-      else if (n.parent && pos.has(n.parent)) pp = pos.get(n.parent);
-      else if (hub[n.topic]) pp = { x: hub[n.topic].x, y: hub[n.topic].y };
+      if (n.id.indexOf('tp:') === 0) pp = proj.get('root');
+      else if (n.parent && proj.has(n.parent)) pp = proj.get(n.parent);
+      else if (L.hubs[n.topic]) pp = project({ x: L.hubs[n.topic].x, y: 0, z: L.hubs[n.topic].z });
       if (!pp) return;
-      const touches = sel && (n.id === sel);
-      ctx.strokeStyle = touches ? accent : line;
-      ctx.globalAlpha = touches ? 0.75 : (isSem(n.kind) ? 0.38 : 0.12);
+      const touches = sel && n.id === sel;
+      ctx.strokeStyle = touches ? col.accent : col.line;
+      ctx.lineWidth = touches ? 1.4 : 0.7;
+      ctx.globalAlpha = touches ? 0.8 : (isSem(n.kind) ? 0.34 : (is3 ? 0.1 : 0.13));
       ctx.beginPath(); ctx.moveTo(pp.x, pp.y); ctx.lineTo(p.x, p.y); ctx.stroke();
     });
     ctx.globalAlpha = 1;
     /* узлы */
-    const colorOf = Object.fromEntries(M.topics.map((t) => [t.id, t.color]));
-    pool.forEach((n) => {
-      const p = pos.get(n.id); if (!p) return;
+    const items = L.pool.map((n) => ({ n, q: proj.get(n.id) })).filter((x) => x.q);
+    if (is3) items.sort((a, b) => b.q.z - a.q.z);
+    items.forEach((it) => {
+      const n = it.n, q = it.q;
       const isRoot = n.id === 'root';
       const isHub = n.id.indexOf('tp:') === 0;
-      const r = isRoot ? 6 : isHub ? 4.2 : (n.kind === 'событие' ? 2 : 3);
-      const c = isRoot ? ink : (colorOf[n.topic] || '#8A93A3');
-      if (n.id === sel) {
-        ctx.beginPath(); ctx.arc(p.x, p.y, r + 4.5, 0, Math.PI * 2); ctx.strokeStyle = accent; ctx.lineWidth = 1.8; ctx.stroke();
+      const r = (isRoot ? 6 : isHub ? 4.2 : (n.kind === 'событие' ? 2.1 : 3.1)) * (is3 ? q.k * (0.85 + (VIEW.mem.zoom3 - 0.6) * 0.25) : 1);
+      const rr = Math.max(1.4, r);
+      if (n.id === sel || cv.__hover === n.id) {
+        ctx.beginPath(); ctx.arc(q.x, q.y, rr + 4, 0, Math.PI * 2);
+        ctx.strokeStyle = n.id === sel ? col.accent : col.ink; ctx.lineWidth = n.id === sel ? 1.8 : 1.1; ctx.stroke();
       }
-      ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, Math.PI * 2);
-      ctx.fillStyle = c; ctx.globalAlpha = 0.92; ctx.fill(); ctx.globalAlpha = 1;
+      ctx.beginPath(); ctx.arc(q.x, q.y, rr, 0, Math.PI * 2);
+      ctx.fillStyle = isRoot ? col.ink : (topicColor[n.topic] || '#8A93A3'); ctx.globalAlpha = 0.94; ctx.fill(); ctx.globalAlpha = 1;
     });
-    /* подписи: хабы, root, выбранный */
-    ctx.textBaseline = 'middle';
+    /* подписи тем */
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.font = '600 10px Onest, system-ui, sans-serif';
-    topics.forEach((t) => {
-      const h = hub[t.id]; if (!h || !poolIds.has('tp:' + t.id)) return;
-      ctx.fillStyle = muted;
-      ctx.textAlign = h.x < cx - 20 ? 'right' : (h.x > cx + 20 ? 'left' : 'center');
-      const dy = h.y < cy - 30 ? -10 : 12;
-      ctx.fillText(t.label, h.x, h.y + dy);
+    L.topics.forEach((t) => {
+      const h = L.hubs[t.id]; if (!h) return;
+      const q = project({ x: h.x, y: is3 ? 6 : 0, z: h.z });
+      ctx.fillStyle = col.muted;
+      ctx.fillText(t.label, q.x, q.y + (is3 ? 8 : 14));
     });
-    ctx.textAlign = 'center';
-    ctx.fillStyle = ink;
-    ctx.font = '650 11px Onest, system-ui, sans-serif';
-    ctx.fillText('Компания · Найм', cx, cy + 16);
-    if (sel) {
-      const n = all.find((x) => x.id === sel);
-      const p = pos.get(sel);
-      if (n && p) {
-        const txt = n.label.length > 40 ? n.label.slice(0, 39) + '…' : n.label;
-        ctx.font = '600 10.5px Onest, system-ui, sans-serif';
-        const tw = ctx.measureText(txt).width;
-        const bx = Math.min(Math.max(8, p.x - tw / 2 - 8), cw - tw - 24);
-        const by = p.y < cy ? Math.max(8, p.y - 34) : Math.min(ch - 26, p.y + 14);
-        ctx.fillStyle = surface; ctx.strokeStyle = accent; ctx.lineWidth = 1;
-        ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(bx, by, tw + 16, 20, 6); else ctx.rect(bx, by, tw + 16, 20);
-        ctx.fill(); ctx.stroke();
-        ctx.fillStyle = ink; ctx.textAlign = 'left';
-        ctx.fillText(txt, bx + 8, by + 10.5);
-        ctx.textAlign = 'center';
-      }
-    }
+    const c0 = project({ x: 0, y: 0, z: 0 });
+    ctx.fillStyle = col.ink; ctx.font = '650 11px Onest, system-ui, sans-serif';
+    ctx.fillText('Компания · Найм', c0.x, c0.y + 16);
+    /* подписи выбранного / наведённого */
+    const labelFor = (n) => {
+      const q = proj.get(n.id); if (!q) return;
+      const txt = n.label.length > 38 ? n.label.slice(0, 37) + '…' : n.label;
+      canvasLabel(ctx, txt, q.x, q.y + 13, col.surface, col.accent, col.ink);
+    };
+    if (sel) { const n = M.nodes.find((x) => x.id === sel); if (n) labelFor(n); }
+    if (cv.__hover && cv.__hover !== sel) { const n = L.pool.find((x) => x.id === cv.__hover); if (n) labelFor(n); }
+    /* точки для кликов */
     const pts = [];
-    pool.forEach((n) => { const p = pos.get(n.id); if (p) pts.push({ id: n.id, x: p.x, y: p.y }); });
+    L.pool.forEach((n) => { const q = proj.get(n.id); if (q) pts.push({ id: n.id, x: q.x, y: q.y }); });
     cv.__pts = pts;
     if (!cv.__bound) {
       cv.__bound = true;
-      cv.addEventListener('click', (ev) => {
+      cv.style.touchAction = 'none';
+      const hit = (ev) => {
         const r0 = cv.getBoundingClientRect();
         const x = ev.clientX - r0.left, y = ev.clientY - r0.top;
         let best = null, bd = 144;
         (cv.__pts || []).forEach((p) => { const d = (p.x - x) * (p.x - x) + (p.y - y) * (p.y - y); if (d < bd) { bd = d; best = p.id; } });
-        if (best) { window.ST.hr.memNode = best; if (window.APP_RERENDER) window.APP_RERENDER(); }
+        return best;
+      };
+      cv.addEventListener('pointerdown', (ev) => { cv.__drag = { x: ev.clientX, y: ev.clientY, moved: false }; try { cv.setPointerCapture(ev.pointerId); } catch (e) {} cv.style.cursor = 'grabbing'; });
+      cv.addEventListener('pointermove', (ev) => {
+        const d = cv.__drag;
+        if (d) {
+          const dx = ev.clientX - d.x, dy = ev.clientY - d.y;
+          if (Math.abs(dx) + Math.abs(dy) > 3) d.moved = true;
+          if ((st().memMode || '2D') === '3D') {
+            VIEW.mem.yaw += dx * 0.008;
+            VIEW.mem.pitch = Math.max(-0.25, Math.min(1.15, VIEW.mem.pitch + dy * 0.005));
+          } else {
+            VIEW.mem.panX += dx; VIEW.mem.panY += dy;
+          }
+          d.x = ev.clientX; d.y = ev.clientY;
+          drawMemoryTree();
+        } else {
+          const id = hit(ev);
+          if (id !== cv.__hover) { cv.__hover = id; cv.style.cursor = id ? 'pointer' : 'grab'; drawMemoryTree(); }
+        }
       });
+      cv.addEventListener('pointerup', (ev) => {
+        const d = cv.__drag; cv.__drag = null; cv.style.cursor = 'grab';
+        if (d && !d.moved) {
+          const id = hit(ev);
+          if (id) { window.ST.hr.memNode = id; if (window.APP_RERENDER) window.APP_RERENDER(); }
+        }
+      });
+      cv.addEventListener('pointerleave', () => { if (cv.__hover) { cv.__hover = null; drawMemoryTree(); } });
+      cv.addEventListener('wheel', (ev) => {
+        ev.preventDefault();
+        if ((st().memMode || '2D') === '3D') VIEW.mem.zoom3 = Math.max(0.5, Math.min(3, VIEW.mem.zoom3 * (ev.deltaY < 0 ? 1.09 : 0.92)));
+        else VIEW.mem.zoom2 = Math.max(0.5, Math.min(3.2, VIEW.mem.zoom2 * (ev.deltaY < 0 ? 1.09 : 0.92)));
+        drawMemoryTree();
+      }, { passive: false });
+    }
+    if (is3 && !cv.__loop) {
+      cv.__loop = true;
+      let last = 0;
+      const loop = (ts) => {
+        if (!document.body.contains(cv)) return;
+        if (ts - last > 32) {
+          last = ts;
+          if (st().memSpin !== false && !cv.__drag) { VIEW.mem.yaw += 0.0028; }
+          drawMemoryTree();
+        }
+        requestAnimationFrame(loop);
+      };
+      requestAnimationFrame(loop);
     }
   }
+
   window.AFTER_RENDER_CB = function () {
-    if (window.ST.d === 'hr' && window.ST.s === 'memory' && window.ST.hr.memView === 'Дерево') drawMemoryTree();
+    const S = window.ST;
+    if (S.d !== 'hr') return;
+    if (S.s === 'ontology') {
+      if ((S.hr.ontoMode || '2D') === '3D') { const cv = document.getElementById('onto3d'); if (cv) drawOnto3D(cv); }
+      else if ((S.hr.ontoMode || '2D') === '2D') attachOnto2D();
+    }
+    if (S.s === 'memory' && S.hr.memView === 'Дерево') drawMemoryTree();
   };
 
   window.SCREENS.hr.ontology = ontology;

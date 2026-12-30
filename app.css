@@ -500,3 +500,12 @@ button { font-family: inherit; }
 .cw-onto g:hover circle { stroke: var(--accent); stroke-width: 1; }
 .cw-onto g.sel .cw-glbl { fill: var(--accent-ink); }
 
+
+/* ===== 2D/3D графы: панель управления и canvas ===== */
+.cw-cvbar { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; min-width: 0; }
+.cw-cvbar .hint { margin-left: auto; font-size: 10px; color: var(--dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cw-onto3d { display: block; width: 100%; height: 470px; cursor: grab; touch-action: none; }
+.cw-memcanvas { height: 476px; }
+
+.cw-legend .cw-lrow, .cw-topiclist .cw-lrow { padding: 4px 0; }
+.cw-legend .cw-lrow { padding: 2px 0; font-size: 11px; }
