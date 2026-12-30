@@ -76,7 +76,14 @@ window.W = (function () {
     <div class="cw-sheet-tabs">
       <button class="${active === 'ai' ? 'on' : ''}" data-set="${domain}.sheet=ai">${ic('sparkle', 13)} Ассистент</button>
       <button class="${active === 'view' ? 'on' : ''}" data-set="${domain}.sheet=view">${ic('tune', 13)} Вид</button>
+      <button class="cw-sheet-x" data-act="sheetToggle" data-domain="${domain}" title="Свернуть панель">${ic('chevRight', 14)}</button>
     </div>`;
+  const sheetCollapsed = (domain) => `
+  <aside class="cw-sheet collapsed">
+    <button class="cw-sheet-open" data-act="sheetToggle" data-domain="${domain}" title="Развернуть панель «Ассистент · Вид»">
+      ${ic('chevLeft', 14)}<span>Ассистент · Вид</span>
+    </button>
+  </aside>`;
 
   const extraChat = (domain, screen) => {
     const st = window.ST, key = domain + ':' + screen;
@@ -100,6 +107,7 @@ window.W = (function () {
   };
 
   const sheetAI = (o) => {
+    if ((window.ST[o.domain] || {}).sheetCollapsed) return sheetCollapsed(o.domain);
     if ((window.ST[o.domain] || {}).sheet === 'view') return sheetView(o.view || VIEW_DEFAULTS[o.domain]());
     return `
   <aside class="cw-sheet">
@@ -118,6 +126,7 @@ window.W = (function () {
   const bubbleMe = (html) => `<div class="cw-msg"><span class="me">ДС</span><div class="cw-bubble user">${html}</div></div>`;
 
   const sheetView = (o) => {
+    if ((window.ST[o.domain] || {}).sheetCollapsed) return sheetCollapsed(o.domain);
     const st = window.ST, dom = st[o.domain] || {};
     const tg = (label, on) => `<div class="cw-toggle"><span>${label}</span><span class="cw-switch${on ? ' on' : ''}" data-act="toggleWidget" data-w="${esc(label)}"></span></div>`;
     const density = dom.density || 'Стандарт';

@@ -145,6 +145,29 @@ for i, (label, note) in enumerate([
 ]):
     add('sem:dec:' + str(i), label, 'decisions', 'tp:decisions', START, 'решение', note, 'Решения команды найма', ['decision', 'lesson', 'memoryrecord'])
 
+# управление и ИИ: память, модели, агент, провенанс
+add('sem:ai:mem', 'Память найма · два слоя', 'asu', 'tp:asu', START, 'сущность',
+    'Семантическая память — сущности, факты, правила и решения; эпизодическая — события журнала найма. Оба слоя в одном графе от корня компании.',
+    'Схема памяти', ['memoryrecord', 'provenance', 'event'])
+add('sem:ai:prov', 'Провенанс у каждой записи', 'asu', 'sem:ai:mem', START, 'факт',
+    'У записи есть источник, дата и связи с классами онтологии; запись без провенанса в память не попадает.',
+    'Политика памяти', ['provenance', 'datasource', 'memoryrecord'])
+add('sem:ai:agent', 'Агент-советник найма', 'asu', 'tp:asu', START, 'сущность',
+    'Видит те же данные, что и экран: вакансии, воронку, интервью, офферы, метрики и записи памяти. Гипотезы помечает отдельно.',
+    'Настройки агента', ['agent', 'model'])
+add('sem:ai:rule', 'Агент отвечает только по записям памяти', 'asu', 'tp:asu', START, 'правило',
+    'Ответ строится по данным экрана и записям памяти с провенансом; внешние догадки не выдаются за факты.',
+    'Политика ИИ', ['agent', 'memoryrecord', 'policy'])
+add('sem:ai:onto', 'Связи памяти с онтологией: ' + str(len(onto['classes'])) + ' классов, ' + str(len(onto['relations'])) + ' связей', 'asu', 'tp:asu', START, 'факт',
+    'Каждая запись ссылается на классы онтологии — онтология задаёт словарь, память хранит факты по этому словарю.',
+    'data-hr-onto.js', ['model', 'integration', 'memoryrecord'])
+add('sem:ai:dec', 'Провенанс — обязательное поле записи', 'asu', 'tp:asu', START, 'решение',
+    'Записи без источника и даты не сохраняем; при импорте из внешних систем провенанс проставляется автоматически.',
+    'Решение команды', ['provenance', 'decision', 'integration'])
+add('sem:ai:epi', 'Журнал найма · ' + str(len(hr['feed'])) + ' базовых событий', 'asu', 'tp:asu', START, 'факт',
+    'Эпизоды пишутся по мере работы воронки: отклик, скрининг, интервью, финал, оффер. Эпизоды — источник для метрик и обучения.',
+    'hr.json · feed', ['event', 'metric', 'memoryrecord'])
+
 # ---------- эпизодическая память ----------
 rng = random.Random(20261230)
 start_d = dt.date(2026, 9, 1)
@@ -190,15 +213,17 @@ for e in feed:
         e['role'] + ' · этап: ' + e['stage'],
         'Журнал найма · hr.json', ['event', 'candidate'] + (['vacancy'] if e['stage'] in ('интервью', 'финал', 'оффер') else []))
 
-sem = [n for n in nodes if n['kind'] in ('корень', 'сущность', 'факт', 'правило', 'решение')]
+sem = [n for n in nodes if n['kind'] in ('сущность', 'факт', 'правило', 'решение')]
 epi = [n for n in nodes if n['kind'] == 'событие']
+records = [n for n in nodes if n['id'] != 'root' and not n['id'].startswith('tp:')]
 meta = {
     'start': START, 'end': '2026-11-24',
-    'counts': {'total': len(nodes), 'semantic': len(sem), 'episodic': len(epi), 'topics': len(TOPICS)},
+    'counts': {'total': len(records), 'semantic': len(sem), 'episodic': len(epi), 'topics': len(TOPICS),
+               'hubs': sum(1 for n in nodes if n['id'].startswith('tp:'))},
     'kinds': {k: sum(1 for n in nodes if n['kind'] == k) for k in ['корень', 'сущность', 'факт', 'правило', 'решение', 'событие']},
     'source': 'scripts/gen_hr_memory.py · seed 20261230',
 }
-topics_js = [{'id': t[0], 'label': t[1], 'color': t[2], 'note': t[3], 'count': sum(1 for n in nodes if n['topic'] == t[0])} for t in TOPICS]
+topics_js = [{'id': t[0], 'label': t[1], 'color': t[2], 'note': t[3], 'count': sum(1 for n in records if n['topic'] == t[0])} for t in TOPICS]
 payload = 'window.HR_MEMORY = ' + json.dumps({'meta': meta, 'topics': topics_js, 'nodes': nodes}, ensure_ascii=False) + ';\n'
 payload += 'window.HR_DATA.feed = ' + json.dumps(feed, ensure_ascii=False) + ';\n'
 (ROOT / 'data-hr-memory.js').write_text(payload, encoding='utf-8')

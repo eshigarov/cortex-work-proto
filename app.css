@@ -523,3 +523,13 @@ button { font-family: inherit; }
 .cw-ontocv { display: block; width: 100%; height: 470px; cursor: grab; touch-action: none; }
 
 .cw-gbar .hint { min-width: 0; }
+
+/* сворачиваемая панель «Ассистент · Вид» */
+.cw-body:has(.cw-sheet.collapsed) { grid-template-columns: minmax(0, 1fr) 44px; }
+.cw-sheet-tabs .cw-sheet-x { margin-left: auto; align-self: center; padding: 4px 6px 5px; color: var(--dim); border-radius: 6px; }
+.cw-sheet-tabs .cw-sheet-x:hover { background: var(--surface2); color: var(--ink); }
+.cw-sheet.collapsed { align-items: center; padding-top: 10px; }
+.cw-sheet-open { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 8px 4px; color: var(--muted); font-size: 11px; border-radius: 8px; }
+.cw-sheet-open span { writing-mode: vertical-rl; transform: rotate(180deg); letter-spacing: .04em; white-space: nowrap; }
+.cw-sheet-open:hover { color: var(--ink); background: var(--surface2); }
+.cw-body:has(.cw-sheet.collapsed) .cw-chartpad .chart { max-height: 150px; }

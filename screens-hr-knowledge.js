@@ -488,6 +488,7 @@
           ${W.filter('Период', st().period, 'hr.period')}
           ${W.filter('Этап', L.stage === 'Все' ? 'Все' : L.stage, 'hr.memStage')}
           ${W.filter('Тип события', L.type, 'hr.memType')}
+          ${((st().memStage || 'Все') !== 'Все' || (st().memType || 'Все') !== 'Все' || (st().memTopic || 'all') !== 'all') ? `<button class="cw-btn ghost sm" data-act="memClearFilters" title="Сбросить фильтры ленты">${ic('x', 12)} Сбросить фильтр</button>` : ''}
           <div class="sp"></div>
           ${W.seg(['Лента', 'Дерево'], view, 'hr.memView')}
         </div>`;
@@ -514,6 +515,7 @@
           ${W.seg(['Лента', 'Дерево'], view, 'hr.memView')}
           <div class="cw-seg">${['Все', 'Семантика', 'Эпизоды'].map((s) => '<button class="' + ((st().memScope || 'Все') === s ? 'on' : '') + '" data-set="hr.memScope=' + s + '">' + s + '</button>').join('')}</div>
           ${W.filter('Тема', (st().memTopic || 'all') === 'all' ? 'Все ' + v.topics : ((M.topics.find((t) => t.id === st().memTopic) || {}).label || ''), 'hr.memTopic')}
+          ${((st().memScope || 'Все') !== 'Все' || (st().memTopic || 'all') !== 'all') ? `<button class="cw-btn ghost sm" data-act="memClearFilters" title="Сбросить фильтр памяти">${ic('x', 12)} Сбросить фильтр</button>` : ''}
           <div class="sp"></div>
           <span class="cw-note" style="align-self:center">2D/3D · рост · подписи · вращение · сброс — на панели графа</span>
         </div>`;

@@ -13,14 +13,14 @@
       ontoSel: '', ontoShow: 'Классы', ontoRel: 'Связи', ontoLayer: 'all', ontoMode: '2D', ontoSpin: true, ontoLabelsAll: false,
       memView: 'Лента', memScope: 'Все', memTopic: 'all', memNode: null, memMode: '2D', memSpin: true, memLabelsAll: false,
       segOverview: 'Этапы', segFunnel: 'Кандидаты', selCand: 'C-400',
-      sheet: 'ai', density: 'Стандарт', widgets: {}, chat: {}
+      sheet: 'ai', sheetCollapsed: false, density: 'Стандарт', widgets: {}, chat: {}
     },
     dealer: {
       role: 'Коммерческий директор', period: 'Все недели', teamFilter: 'Все 7', signals: 'Все 6', segOverview: 'Недели',
       scenario: 'Базовый', segMoney: 'Пятидневки', debtorFilter: 'Все',
       group: 'Все', stockFilter: 'Все', marginFilter: 'Все', segStock: 'Покрытие',
       clientSeg: 'Все', clientSort: 'выручка ↓', teamSort: 'выполнение ↑', lvStatus: 'Все',
-      sheet: 'ai', density: 'Стандарт', widgets: {}, chat: {}
+      sheet: 'ai', sheetCollapsed: false, density: 'Стандарт', widgets: {}, chat: {}
     }
   };
   const ST = window.ST;
@@ -278,6 +278,8 @@
     settings() { openModal('settings'); },
     views(ds, el) { openMenu('views', el); },
     toggleRail() { ST.railOpen = !ST.railOpen; render(); },
+    sheetToggle(ds) { const d = (ds && ds.domain) || ST.d; ST[d] = ST[d] || {}; ST[d].sheetCollapsed = !ST[d].sheetCollapsed; render(); toast(ST[d].sheetCollapsed ? 'Панель ассистента свёрнута' : 'Панель ассистента развёрнута'); },
+    memClearFilters() { ST.hr.memScope = 'Все'; ST.hr.memTopic = 'all'; ST.hr.memStage = 'Все'; ST.hr.memType = 'Все'; ST.hr.memNode = null; ST.hr.memPage = 1; render(); toast('Фильтры сброшены'); },
     search() { const inp = document.querySelector('[data-ask-input]'); if (inp) { inp.focus(); toast('Спросите ассистента — он видит данные экрана'); } else { document.querySelector('[data-set$="sheet=ai"]') && document.querySelector('[data-set$="sheet=ai"]').click(); } },
     widgetMore() { toast('Настройка виджета — перетаскивание и параметры'); },
     toggleWidget(el) {
