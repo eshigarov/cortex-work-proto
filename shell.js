@@ -3,36 +3,40 @@ window.W = (function () {
   const ic = window.ic;
   const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
-  const rail = (items, active, face, domain) => `
-  <aside class="cw-rail">
-    <span class="cw-logo">C</span>
-    ${items.map((it) => it === '-' ? '<span class="cw-rail-sep"></span>' : `<button class="cw-railbtn${it.id === active ? ' on' : ''}" data-nav="${domain}/${it.id}" title="${esc(it.t)}">${ic(it.i, 17)}${it.dot ? '<i class="rdot"></i>' : ''}</button>`).join('')}
+  const rail = (items, active, face, domain) => {
+    const open = !!(window.ST && window.ST.railOpen);
+    const btn = (it) => `<button class="cw-railbtn${it.id === active ? ' on' : ''}" data-nav="${domain}/${it.id}" title="${esc(it.t)}">${ic(it.i, 17)}${open ? `<span class="lbl">${esc(it.t)}</span>` : ''}${it.dot ? '<i class="rdot"></i>' : ''}</button>`;
+    const body = items.map((it) => it === '-' ? (open ? '' : '<span class="cw-rail-sep"></span>') : (open && it.sec ? `<div class="cw-rail-sec">${esc(it.sec)}</div>` : '') + btn(it)).join('');
+    return `
+  <aside class="cw-rail${open ? ' open' : ''}">
+    ${open
+      ? `<div class="cw-rail-head"><span class="cw-logo">C</span><b class="cw-brand">cortex work</b><span class="sp"></span><button class="cw-railbtn cw-rail-toggle" data-act="toggleRail" title="Свернуть меню">${ic('chevLeft', 16)}</button></div>`
+      : `<span class="cw-logo">C</span><button class="cw-railbtn cw-rail-toggle" data-act="toggleRail" title="Развернуть меню">${ic('chevRight', 16)}</button>`}
+    ${body}
     <span class="sp"></span>
-    <button class="cw-railbtn" data-act="settings" title="Настройки">${ic('settings', 16)}</button>
+    <button class="cw-railbtn" data-act="settings" title="Настройки">${ic('settings', 16)}${open ? '<span class="lbl">Настройки</span>' : ''}</button>
     <span class="cw-face">${face}</span>
   </aside>`;
+  };
 
   const RAIL_HR = [
-    { id: 'overview', i: 'overview', t: 'Обзор найма' },
+    { id: 'overview', i: 'overview', t: 'Обзор найма', sec: 'Найм' },
     { id: 'funnel', i: 'funnel', t: 'Воронка и источники' },
     { id: 'candidates', i: 'users', t: 'Кандидаты' },
     { id: 'vacancies', i: 'briefcase', t: 'Вакансии' },
     { id: 'interviews', i: 'ppr', t: 'Интервью' },
-    '-',
-    { id: 'ontology', i: 'ontology', t: 'Онтология найма' },
+    { id: 'ontology', i: 'ontology', t: 'Онтология найма', sec: 'Знания' },
     { id: 'memory', i: 'memory', t: 'Память компании' },
-    { id: 'overview', i: 'sparkle', t: 'ИИ-агент', dot: true }
+    { id: 'overview', i: 'sparkle', t: 'ИИ-агент', dot: true, sec: 'Помощник' }
   ];
   const RAIL_DEALER = [
-    { id: 'overview', i: 'overview', t: 'Пульт коммерческого' },
+    { id: 'overview', i: 'overview', t: 'Пульт коммерческого', sec: 'Коммерция' },
     { id: 'money', i: 'wallet', t: 'Деньги и касса' },
     { id: 'stock', i: 'box', t: 'Склад и товары' },
     { id: 'clients', i: 'users', t: 'Клиенты' },
     { id: 'team', i: 'trend', t: 'Команда' },
     { id: 'logistics', i: 'truck', t: 'Доставка' },
-    '-',
-    { id: 'overview', i: 'memory', t: 'Память компании' },
-    { id: 'overview', i: 'sparkle', t: 'ИИ-агент', dot: true }
+    { id: 'overview', i: 'sparkle', t: 'ИИ-агент', dot: true, sec: 'Помощник' }
   ];
 
   const top = (crumb, domain) => `

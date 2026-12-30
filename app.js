@@ -5,7 +5,7 @@
   const $ = (sel, root) => (root || document).querySelector(sel);
 
   window.ST = {
-    d: 'hr', s: 'overview', theme: (new URLSearchParams(location.search).get('theme') === 'dark' ? 'dark' : 'light'),
+    d: 'hr', s: 'overview', theme: (new URLSearchParams(location.search).get('theme') === 'dark' ? 'dark' : 'light'), railOpen: false,
     menu: null, modal: null, scrollChat: false,
     hr: {
       role: 'Рекрутер', period: '01.09–24.11.2026', dept: 'Все', source: 'Все', risk: 'Все', stage: 'Все',
@@ -17,7 +17,7 @@
       role: 'Коммерческий директор', period: 'Все недели', teamFilter: 'Все 7', signals: 'Все 6', segOverview: 'Недели',
       scenario: 'Базовый', segMoney: 'Пятидневки', debtorFilter: 'Все',
       group: 'Все', stockFilter: 'Все', marginFilter: 'Все', segStock: 'Покрытие',
-      clientSeg: 'Все', clientSort: 'выручка ↓', teamSort: 'выполнение ↑',
+      clientSeg: 'Все', clientSort: 'выручка ↓', teamSort: 'выполнение ↑', lvStatus: 'Все',
       sheet: 'ai', density: 'Стандарт', widgets: {}, chat: {}
     }
   };
@@ -51,6 +51,8 @@
     'dealer.clientSeg': () => menu('Сегмент', 'dealer.clientSeg', 'dealer.clientSeg', ['Все'].concat(segNames)),
     'dealer.clientSort': () => menu('Сортировка', 'dealer.clientSort', 'dealer.clientSort', ['выручка ↓', 'маржа ↓', 'тренд ↓']),
     'dealer.teamSort': () => menu('Сортировка', 'dealer.teamSort', 'dealer.teamSort', ['выполнение ↑', 'план ↓', 'маржа ↓']),
+    'dealer.lvStatus': () => menu('Статус машин', 'dealer.lvStatus', 'dealer.lvStatus', ['Все', 'в рейсе', 'погрузка', 'ремонт']),
+    'dealer.lvPeriod': () => menu('Период', 'dealer.lvPeriod', 'dealer.lvPeriod', ['Ноябрь 2026']),
     'density': () => menu('Плотность', 'density', ST.d + '.density', ['Компактно', 'Стандарт', 'Просторно']),
     'views': () => ({ title: 'Мои обзоры', items: [
       { label: 'HR · Обзор найма', nav: 'hr/overview' }, { label: 'HR · Воронка', nav: 'hr/funnel' }, { label: 'HR · Кандидаты', nav: 'hr/candidates' },
@@ -85,7 +87,9 @@
     const fn = window.SCREENS[ST.d] && window.SCREENS[ST.d][ST.s];
     if (!fn) { root.innerHTML = '<p style="font:14px sans-serif;padding:24px">Экран не найден: ' + esc(ST.d) + '/' + esc(ST.s) + '</p>'; return; }
     root.innerHTML = fn();
-    const el = root.querySelector('.cw'); if (el) el.dataset.theme = ST.theme;
+    const el = root.querySelector('.cw');
+    if (el) { el.dataset.theme = ST.theme; el.classList.toggle('rail-open', !!ST.railOpen); }
+    document.documentElement.dataset.theme = ST.theme;
     if (ST.scrollChat) {
       ST.scrollChat = false;
       const chat = root.querySelector('.cw-chat'); if (chat) chat.scrollTop = chat.scrollHeight;
@@ -251,7 +255,8 @@
     setTheme(ds) { ST.theme = ds.theme; render(); },
     toggleTheme() { ST.theme = ST.theme === 'dark' ? 'light' : 'dark'; render(); },
     settings() { openModal('settings'); },
-    views(el) { openMenu('views', el); },
+    views(ds, el) { openMenu('views', el); },
+    toggleRail() { ST.railOpen = !ST.railOpen; render(); },
     search() { const inp = document.querySelector('[data-ask-input]'); if (inp) { inp.focus(); toast('Спросите ассистента — он видит данные экрана'); } else { document.querySelector('[data-set$="sheet=ai"]') && document.querySelector('[data-set$="sheet=ai"]').click(); } },
     widgetMore() { toast('Настройка виджета — перетаскивание и параметры'); },
     toggleWidget(el) {

@@ -400,3 +400,40 @@ button { font-family: inherit; }
 .cw-toast { position: fixed; left: 50%; bottom: 26px; transform: translate(-50%, 12px); background: var(--ink); color: var(--bg); padding: 9px 14px; border-radius: 10px; font-size: 12.5px; z-index: 400; box-shadow: 0 10px 24px rgba(0, 0, 0, .28); opacity: 0; pointer-events: none; transition: opacity .18s, transform .18s; max-width: 80vw; }
 .cw-toast.show { opacity: 1; transform: translate(-50%, 0); }
 
+
+/* ===== корневые токены (для меню/модалок/тоста вне .cw) ===== */
+:root {
+  --bg: #F6F6F8; --surface: #FFFFFF; --surface2: #FAFAFB; --line: #ECECF0; --line2: #DCDCE2;
+  --ink: #17171C; --muted: #6C6C78; --dim: #A1A1AC;
+  --accent: #FF5A1F; --accent-soft: #FFF1EA; --accent-ink: #C2410C; --accent-contrast: #150800;
+  --green: #23946B; --amber: #C98A00; --red: #D94848; --violet: #7A66F0; --blue: #4C6FFF;
+  --c-work: #23946B; --c-wait: #E0A100; --c-tech: #7A66F0; --c-ppr: #4C6FFF; --c-unalloc: #CDD0D8; --c-fail: #E05252;
+  --c-chart: #17171C; --c-grid: #F0F0F3; --c-axis: #A1A1AC; --c-track: #F1F1F4; --c-ink: #17171C; --c-thr: #FF5A1F;
+  --c-heat: #FF5A1F; --c-heat-ink: #FFFFFF; --bar-ok: #17171C;
+  --shadow: 0 1px 1px rgba(20,20,30,.025); --row-hover: #FAFAFB;
+}
+:root[data-theme="dark"] {
+  --bg: #0A0E13; --surface: #111923; --surface2: #0C141C; --line: #1E2A37; --line2: #2B3B49;
+  --ink: #E8EEF6; --muted: #8A98AA; --dim: #5E6C7E;
+  --accent: #FF6A2B; --accent-soft: rgba(255,106,43,.14); --accent-ink: #FF8A55; --accent-contrast: #150800;
+  --green: #3DD68C; --amber: #FFB020; --red: #FF6259; --violet: #9C8CFF; --blue: #4C8DFF;
+  --c-work: #2BB673; --c-wait: #E0A100; --c-tech: #8B7BFF; --c-ppr: #3E8BFF; --c-unalloc: #3A4656; --c-fail: #FF5A50;
+  --c-chart: #FF7A45; --c-grid: #16202B; --c-axis: #5E6C7E; --c-track: #18222E; --c-ink: #E8EEF6; --c-thr: #FFB020;
+  --c-heat: #FF6A2B; --c-heat-ink: #150800; --bar-ok: #C9D5E3;
+  --shadow: 0 1px 1px rgba(0,0,0,.35); --row-hover: rgba(255,255,255,.03);
+}
+
+/* ===== разворачиваемое меню слева ===== */
+.cw.rail-open { grid-template-columns: 212px minmax(0, 1fr); }
+.cw-rail.open { align-items: stretch; padding: 10px 8px; gap: 2px; }
+.cw-rail-head { display: flex; align-items: center; gap: 8px; width: 100%; }
+.cw-rail.open .cw-rail-head { padding: 0 2px 4px; }
+.cw-brand { font-size: 12.5px; font-weight: 650; letter-spacing: -0.01em; white-space: nowrap; }
+.cw-rail-head .sp { flex: 1; }
+.cw-rail-toggle { flex: none; }
+.cw-rail.open .cw-railbtn { width: 100%; justify-content: flex-start; gap: 10px; padding: 0 9px; height: 32px; display: flex; align-items: center; }
+.cw-rail.open .cw-railbtn.on::before { left: -8px; top: 7px; bottom: 7px; }
+.cw-rail .lbl { font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cw-rail-sec { padding: 8px 9px 3px; font-size: 9.5px; letter-spacing: .06em; text-transform: uppercase; color: var(--dim); }
+.cw-rail.open .cw-face { margin-top: 2px; }
+

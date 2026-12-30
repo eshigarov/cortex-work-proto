@@ -432,7 +432,8 @@ window.SCREENS = window.SCREENS || {};
 
   function logistics() {
     const L = D.logistics;
-    const rows = L.vehicles.map((v) => `
+    const cars = L.vehicles.filter((v) => st().lvStatus === 'Все' || v.status === st().lvStatus);
+    const rows = cars.map((v) => `
       <div class="cw-tr click" data-modal="vehicle" data-id="${esc(v.id)}" style="grid-template-columns:76px minmax(0,1fr) minmax(0,1.3fr) minmax(0,1fr) 50px 86px">
         <span class="nm">${esc(v.id)}</span>
         <span style="font-size:11.5px;color:var(--muted)">${esc(v.driver)}</span>
@@ -461,8 +462,8 @@ window.SCREENS = window.SCREENS || {};
             </div>
             ${TABS('logistics')}
             <div class="cw-filters">
-              <button class="cw-filter">Период: <b>Ноябрь 2026</b> ${ic('chevDown', 12)}</button>
-              <button class="cw-filter">Статус: <b>Все</b> ${ic('chevDown', 12)}</button>
+              ${W.filter('Статус', st().lvStatus, 'dealer.lvStatus')}
+              ${W.filter('Период', 'Ноябрь 2026', 'dealer.lvPeriod')}
               <div class="sp"></div>
               <button class="cw-filter" data-modal="route">${ic('truck', 13)} Назначить рейс</button>
             </div>
@@ -474,7 +475,7 @@ window.SCREENS = window.SCREENS || {};
             </div>
             <div class="cw-grid">
               <div class="s8 cw-col">
-                ${W.w('Машины', `<div class="cw-table"><div class="cw-tr head" style="grid-template-columns:76px minmax(0,1fr) minmax(0,1.3fr) minmax(0,1fr) 50px 86px"><span>Машина</span><span>Водитель</span><span>Маршрут</span><span>Груз</span><span class="r">пробег</span><span>статус</span></div>${rows}</div>`, { sub: L.vehicles.length + ' машин', f: '<span>Клик по строке — карточка машины</span><a class="cw-link" data-modal="route">Назначить рейс →</a>' })}
+                ${W.w('Машины', `<div class="cw-table"><div class="cw-tr head" style="grid-template-columns:76px minmax(0,1fr) minmax(0,1.3fr) minmax(0,1fr) 50px 86px"><span>Машина</span><span>Водитель</span><span>Маршрут</span><span>Груз</span><span class="r">пробег</span><span>статус</span></div>${rows}</div>`, { sub: cars.length + ' из ' + L.vehicles.length, f: '<span>Клик по строке — карточка машины</span><a class="cw-link" data-modal="route">Назначить рейс →</a>' })}
               </div>
               <div class="s4 cw-col">
                 ${W.w('Маршруты', `<div class="cw-list">${routes}</div>`, { sub: 'т · км' })}
