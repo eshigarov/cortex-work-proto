@@ -509,3 +509,17 @@ button { font-family: inherit; }
 
 .cw-legend .cw-lrow, .cw-topiclist .cw-lrow { padding: 4px 0; }
 .cw-legend .cw-lrow { padding: 2px 0; font-size: 11px; }
+
+/* ===== унифицированная панель графов (2D/3D, рост, подписи, вращение, сброс) ===== */
+.cw-gbar { display: flex; align-items: center; gap: 6px; margin-bottom: 8px; min-width: 0; }
+.cw-gbar .hint { margin-left: auto; font-size: 10px; color: var(--dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cw-gbtn { height: 24px; padding: 0 9px; border: 1px solid var(--line2); border-radius: 7px; background: var(--surface); color: var(--ink); font: inherit; font-size: 11px; line-height: 1; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
+.cw-gbtn:hover { border-color: var(--ink); }
+.cw-gbtn.on { background: var(--accent); border-color: var(--accent); color: var(--accent-contrast); font-weight: 600; }
+.cw-gseg { display: inline-flex; border: 1px solid var(--line2); border-radius: 7px; overflow: hidden; flex: none; }
+.cw-gseg .cw-gbtn { border: 0; border-radius: 0; height: 24px; }
+.cw-gseg .cw-gbtn + .cw-gbtn { border-left: 1px solid var(--line2); }
+.cw-gseg .cw-gbtn.on + .cw-gbtn, .cw-gseg .cw-gbtn.on { border-left-color: transparent; }
+.cw-ontocv { display: block; width: 100%; height: 470px; cursor: grab; touch-action: none; }
+
+.cw-gbar .hint { min-width: 0; }
