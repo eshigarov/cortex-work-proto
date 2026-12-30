@@ -362,3 +362,41 @@
 .cw-fields > div { padding: 6px 0; }
 .cw-signal { padding: 5px 8px 6px; }
 .cw-w-f { padding: 5px 12px; }
+
+/* ===== interactivity: меню, модалки, тосты, кликабельные элементы ===== */
+.cw-chip.active, .cw-filter.active { border-color: color-mix(in srgb, var(--accent) 45%, transparent); background: var(--accent-soft); color: var(--accent-ink); }
+.cw-chip.active b, .cw-filter.active b { color: var(--accent-ink); }
+.cw-click, .click, .cw-tr.click, .cw-lrow.click, .cw-signal.click { cursor: pointer; }
+.cw-tr.click:hover { background: var(--row-hover); }
+.cw-lrow.click:hover { background: var(--surface2); }
+.cw-signal.click:hover { border-color: var(--line2); }
+.cw-view, .cw-icobtn, .cw-railbtn, .cw-tabs button, .cw-seg button, .cw-opts button, .cw-rolechips button, .cw-sugg button, .cw-btn, .cw-filter, .cw-chip, .cw-link, .ac-sugg button { cursor: pointer; }
+.cw-link { background: transparent; border: 0; padding: 0; font: inherit; cursor: pointer; }
+button { font-family: inherit; }
+
+#pop { position: fixed; z-index: 260; display: none; max-width: 300px; }
+.cw-menu { background: var(--surface); border: 1px solid var(--line2); border-radius: 10px; box-shadow: 0 14px 34px rgba(10, 15, 25, .22); padding: 6px; min-width: 190px; max-height: 340px; overflow: auto; }
+.cw-menu .mk { padding: 6px 9px 4px; font-size: 9.5px; letter-spacing: .06em; text-transform: uppercase; color: var(--dim); }
+.cw-menu .mi { display: flex; align-items: center; gap: 6px; width: 100%; padding: 7px 9px; border: 0; background: transparent; border-radius: 7px; font-size: 12px; color: var(--ink); text-align: left; white-space: nowrap; cursor: pointer; }
+.cw-menu .mi:hover { background: var(--surface2); }
+.cw-menu .mi.on { background: var(--accent-soft); color: var(--accent-ink); font-weight: 600; }
+
+#modal { position: fixed; inset: 0; z-index: 300; display: none; place-items: center; background: rgba(12, 16, 22, .45); padding: 20px; }
+.cw-modal { width: 460px; max-width: 94vw; background: var(--surface); border: 1px solid var(--line2); border-radius: 14px; box-shadow: 0 26px 60px rgba(10, 15, 25, .35); overflow: hidden; color: var(--ink); }
+.cw-modal-h { display: flex; align-items: center; gap: 10px; padding: 14px 16px 10px; }
+.cw-modal-h h3 { font-size: 15px; font-weight: 650; flex: 1; letter-spacing: -0.01em; }
+.cw-modal-b { padding: 0 16px 14px; display: flex; flex-direction: column; gap: 10px; font-size: 12.5px; color: var(--muted); line-height: 1.45; }
+.cw-modal-b p { margin: 0; }
+.cw-modal-b .fld { display: flex; flex-direction: column; gap: 4px; }
+.cw-modal-b .fld label { font-size: 10px; letter-spacing: .05em; text-transform: uppercase; color: var(--dim); }
+.cw-modal-b .cw-fields > div { padding: 5px 0; }
+.cw-modal-f { display: flex; gap: 8px; justify-content: flex-end; padding: 10px 16px 14px; border-top: 1px solid var(--line); }
+.cw-input, .cw-select { width: 100%; box-sizing: border-box; border: 1px solid var(--line2); background: var(--surface); border-radius: 8px; padding: 8px 10px; font: inherit; color: var(--ink); font-size: 12.5px; outline: none; }
+.cw-input:focus, .cw-select:focus { border-color: var(--accent); }
+.cw-chat-input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; font: inherit; font-size: 12px; color: var(--ink); }
+.cw-chat-input::placeholder { color: var(--dim); }
+.cw-input .send { border: 0; cursor: pointer; }
+
+.cw-toast { position: fixed; left: 50%; bottom: 26px; transform: translate(-50%, 12px); background: var(--ink); color: var(--bg); padding: 9px 14px; border-radius: 10px; font-size: 12.5px; z-index: 400; box-shadow: 0 10px 24px rgba(0, 0, 0, .28); opacity: 0; pointer-events: none; transition: opacity .18s, transform .18s; max-width: 80vw; }
+.cw-toast.show { opacity: 1; transform: translate(-50%, 0); }
+
