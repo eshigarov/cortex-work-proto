@@ -456,3 +456,47 @@ button { font-family: inherit; }
 .cw-ocell.on { border-color: var(--accent); background: var(--accent-soft); }
 .cw-ocell.on b { color: var(--accent-ink); }
 .cw-onto { height: 230px; }
+
+/* ===== онтология v3 и дерево памяти ===== */
+.cw-onto { width: 100%; height: auto; display: block; }
+.cw-oclass { max-height: 250px; overflow: auto; padding: 2px 2px 4px; }
+.cw-olayer { display: flex; align-items: center; gap: 6px; margin: 6px 0 2px; font-size: 10px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+.cw-olayer i { width: 6px; height: 6px; border-radius: 50%; display: inline-block; flex: none; }
+.cw-olayer em { margin-left: auto; font-family: var(--font-mono); font-style: normal; font-size: 10px; color: var(--dim); }
+.cw-orow { display: flex; align-items: center; gap: 8px; padding: 3px 6px; border-radius: 5px; cursor: pointer; font-size: 11.5px; }
+.cw-orow:hover { background: var(--surface2); }
+.cw-orow.on { background: var(--accent-soft); color: var(--accent-ink); }
+.cw-orow .nm { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cw-orow .v { font-family: var(--font-mono); font-size: 9.5px; color: var(--dim); white-space: nowrap; }
+.cw-valrow { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; flex-wrap: wrap; }
+.cw-valrow .vl { font-family: var(--font-mono); font-size: 9.5px; color: var(--dim); margin-left: auto; }
+.cdot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 6px; vertical-align: middle; flex: none; }
+.cw-chain { display: flex; align-items: stretch; gap: 4px; padding: 4px 0; }
+.cw-step { flex: 1; min-width: 0; border: 1px solid var(--line); border-radius: 8px; padding: 7px 7px; background: var(--surface2); display: flex; flex-direction: column; gap: 1px; }
+.cw-step .sl { font-size: 9px; text-transform: uppercase; letter-spacing: .04em; color: var(--dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cw-step b { font-size: 15px; font-weight: 650; letter-spacing: -0.02em; }
+.cw-step .ss { font-size: 10px; color: var(--muted); }
+.cw-step .sc { font-family: var(--font-mono); font-size: 8.5px; color: var(--dim); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cw-arrow { align-self: center; color: var(--dim); font-size: 11px; flex: none; }
+.cw-memcanvas { display: block; width: 100%; height: 512px; cursor: crosshair; }
+.cw-memcard { display: flex; flex-direction: column; gap: 6px; }
+.cw-memhead { display: flex; gap: 6px; align-items: center; }
+.cw-mbadge { font-size: 10.5px; font-weight: 600; }
+.cw-mtitle { font-size: 13px; font-weight: 650; letter-spacing: -0.01em; line-height: 1.3; }
+.cw-mnote { font-size: 11.5px; color: var(--muted); line-height: 1.45; }
+.cw-memcard .acts { display: flex; gap: 6px; margin-top: 4px; }
+.cw-memcard .acts .cw-btn { flex: 1; justify-content: center; }
+
+.cw-oclass { max-height: 210px; }
+.cw-rellist .cw-lrow { padding: 4px 0; }
+.cw-stdlist { display: flex; flex-direction: column; }
+.cw-stdrow { display: flex; align-items: baseline; gap: 8px; padding: 3px 0; border-bottom: 1px solid var(--line); font-size: 11px; }
+.cw-stdrow:last-child { border-bottom: 0; }
+.cw-stdrow b { font-weight: 600; white-space: nowrap; }
+.cw-stdrow span { color: var(--muted); font-size: 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: 1; text-align: right; }
+
+.cw-onto .cw-glbl { opacity: 0; pointer-events: none; fill: var(--ink); font-weight: 600; paint-order: stroke; stroke: var(--surface); stroke-width: 2.6px; stroke-linejoin: round; }
+.cw-onto g:hover .cw-glbl, .cw-onto g.sel .cw-glbl, .cw-onto g.near .cw-glbl { opacity: 1; }
+.cw-onto g:hover circle { stroke: var(--accent); stroke-width: 1; }
+.cw-onto g.sel .cw-glbl { fill: var(--accent-ink); }
+

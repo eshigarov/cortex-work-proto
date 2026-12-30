@@ -1,0 +1,46 @@
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+@prefix mc: <https://cortex-work.example/hr#> .
+@prefix abox: <https://cortex-work.example/hr/abox#> .
+@prefix : <https://cortex-work.example/hr#> .
+
+
+# SHACL-контракт ядра HR-онтологии
+
+mc:CandidateShape a sh:NodeShape ;
+  sh:targetClass mc:candidate ;
+  sh:property [ sh:path mc:name ; sh:minCount 1 ; sh:datatype xsd:string ] ;
+  sh:property [ sh:path mc:stage ; sh:minCount 1 ; sh:in ( "отклик" "скрининг" "интервью" "финал" "оффер" ) ] ;
+  sh:property [ sh:path mc:score ; sh:minCount 1 ; sh:datatype xsd:integer ; sh:minInclusive 0 ; sh:maxInclusive 100 ] ;
+  sh:property [ sh:path mc:source ; sh:minCount 1 ] ;
+  sh:property [ sh:path mc:risk ; sh:minCount 1 ; sh:in ( "низкий" "средний" "высокий" ) ] .
+
+mc:VacancyShape a sh:NodeShape ;
+  sh:targetClass mc:vacancy ;
+  sh:property [ sh:path mc:title ; sh:minCount 1 ; sh:datatype xsd:string ] ;
+  sh:property [ sh:path mc:dept ; sh:minCount 1 ] ;
+  sh:property [ sh:path mc:daysOpen ; sh:minCount 1 ; sh:datatype xsd:integer ; sh:minInclusive 0 ] ;
+  sh:property [ sh:path mc:priority ; sh:minCount 1 ; sh:in ( "высокий" "средний" "низкий" ) ] .
+
+mc:InterviewShape a sh:NodeShape ;
+  sh:targetClass mc:interview ;
+  sh:property [ sh:path mc:candidate ; sh:minCount 1 ] ;
+  sh:property [ sh:path mc:date ; sh:minCount 1 ] ;
+  sh:property [ sh:path mc:status ; sh:minCount 1 ; sh:in ( "запланировано" "проведено" "отменено" ) ] ;
+  sh:property [ sh:path mc:score ; sh:minCount 1 ; sh:datatype xsd:integer ; sh:minInclusive 0 ; sh:maxInclusive 100 ] .
+
+mc:SourceShape a sh:NodeShape ;
+  sh:targetClass mc:source ;
+  sh:property [ sh:path mc:name ; sh:minCount 1 ] ;
+  sh:property [ sh:path mc:count ; sh:minCount 1 ; sh:datatype xsd:integer ; sh:minInclusive 0 ] ;
+  sh:property [ sh:path mc:hired ; sh:minCount 1 ; sh:datatype xsd:integer ; sh:minInclusive 0 ] .
+
+mc:MemoryRecordShape a sh:NodeShape ;
+  sh:targetClass mc:memoryrecord ;
+  sh:property [ sh:path mc:kind ; sh:minCount 1 ; sh:in ( "семантическая" "эпизодическая" ) ] ;
+  sh:property [ sh:path mc:at ; sh:minCount 1 ] ;
+  sh:property [ sh:path mc:src ; sh:minCount 1 ] .

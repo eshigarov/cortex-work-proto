@@ -10,7 +10,8 @@
     hr: {
       role: 'Рекрутер', period: '01.09–24.11.2026', dept: 'Все', source: 'Все', risk: 'Все', stage: 'Все',
       sort: 'score', vacPrio: 'Все', ivStatus: 'Все', ivType: 'Все', memStage: 'Все', memType: 'Все', memPage: 1,
-      ontoSel: '', ontoShow: 'Классы', ontoRel: 'Связи',
+      ontoSel: '', ontoShow: 'Классы', ontoRel: 'Связи', ontoLayer: 'all', ontoMode: 'Граф',
+      memView: 'Лента', memScope: 'Все', memTopic: 'all', memNode: null,
       segOverview: 'Этапы', segFunnel: 'Кандидаты', selCand: 'C-400',
       sheet: 'ai', density: 'Стандарт', widgets: {}, chat: {}
     },
@@ -43,6 +44,8 @@
     'hr.memType': () => menu('Тип события', 'hr.memType', 'hr.memType', ['Все', 'Отклик', 'Скрининг', 'Интервью', 'Финал', 'Оффер', 'Отказ']),
     'hr.ontoShow': () => menu('Показать', 'hr.ontoShow', 'hr.ontoShow', ['Классы', 'Экземпляры']),
     'hr.ontoRel': () => menu('Связи', 'hr.ontoRel', 'hr.ontoRel', ['Связи', 'Триплеты']),
+    'hr.ontoLayer': () => ({ title: 'Полоса онтологии', items: [{ label: 'Все полосы', set: 'hr.ontoLayer=all', on: ST.hr.ontoLayer === 'all' }].concat(O.layers.map((l) => ({ label: l.label, set: 'hr.ontoLayer=' + l.id, on: ST.hr.ontoLayer === l.id }))) }),
+    'hr.memTopic': () => ({ title: 'Тема памяти', items: [{ label: 'Все темы', set: 'hr.memTopic=all', on: ST.hr.memTopic === 'all' }].concat((window.HR_MEMORY ? window.HR_MEMORY.topics : []).map((t) => ({ label: t.label + ' · ' + t.count, set: 'hr.memTopic=' + t.id, on: ST.hr.memTopic === t.id }))) }),
     'dealer.role': () => menu('Роль', 'dealer.role', 'dealer.role', ['Коммерческий директор', 'Руководитель продаж', 'Финансы']),
     'dealer.period': () => menu('Период', 'dealer.period', 'dealer.period', ['Все недели', '1–14 нояб', '15–30 нояб']),
     'dealer.teamFilter': () => menu('Команда', 'dealer.teamFilter', 'dealer.teamFilter', ['Все 7', 'Топ-3 отставших', 'Выше 90%']),
@@ -94,6 +97,7 @@
     const el = root.querySelector('.cw');
     if (el) { el.dataset.theme = ST.theme; el.classList.toggle('rail-open', !!ST.railOpen); }
     document.documentElement.dataset.theme = ST.theme;
+    if (window.AFTER_RENDER_CB) { try { window.AFTER_RENDER_CB(); } catch (err) {} }
     if (ST.scrollChat) {
       ST.scrollChat = false;
       const chat = root.querySelector('.cw-chat'); if (chat) chat.scrollTop = chat.scrollHeight;
@@ -157,8 +161,20 @@
         actions: [{ label: 'Закрыть', act: 'closeModal' }, { label: 'Создать наряд', act: 'signalDone', primary: true }] }; }
       case 'allSignals': return { title: 'Сигналы найма', body: '<div class="cw-list">' + window.HR_SIGNALS.map((s, i) => '<div class="cw-lrow col"><div class="top"><span class="nm">' + esc(s.title) + '</span><span class="gap"></span><span class="vl"><b>' + s.score + '</b></span></div><div class="sub">' + esc(s.effect) + ' · ' + esc(s.deadline) + '</div></div>').join('') + '</div>', actions: [{ label: 'Закрыть', act: 'closeModal' }] };
       case 'rejections': return { title: 'Причины отказов', body: '<div class="cw-list">' + H.rejections.map((r) => '<div class="cw-lrow"><span class="nm">' + esc(r.reason) + '</span><span class="gap"></span><span class="vl"><b>' + r.count + '</b></span></div>').join('') + '</div>', actions: [{ label: 'Закрыть', act: 'closeModal' }] };
-      case 'ontoClass': { const c = O.classes.find((x) => x.id === ds.id); return { title: c.name, body: '<div class="cw-fields"><div><span>Тип</span><b>' + esc(c.kind) + '</b></div><div><span>Экземпляров в графе</span><b>' + c.n + '</b></div></div><p>' + esc(c.desc) + '</p><div class="cw-note">Связи: ' + (O.links.filter((l) => l[0] === c.name || l[2] === c.name).map((l) => l[0] + ' ' + l[1] + ' ' + l[2]).join('; ') || '—') + '</div>', actions: [{ label: 'Закрыть', act: 'closeModal' }, { label: 'Показать связи', act: 'ontoLinks', primary: true }] }; }
-      case 'ontoInst': { const c = O.instances.find((x) => x.name === ds.name); return { title: c.name, body: '<div class="cw-fields"><div><span>Класс</span><b>' + esc(c.kind) + '</b></div></div><p>' + esc(c.desc) + '</p>', actions: [{ label: 'Закрыть', act: 'closeModal' }] }; }
+      case 'ontoClass': {
+        const c = O.classes.find((x) => x.id === ds.id);
+        const l = O.layers.find((x) => x.id === c.layer);
+        const byId = Object.fromEntries(O.classes.map((x) => [x.id, x.name]));
+        const out = O.relations.filter((r0) => r0.s === c.id).slice(0, 4).map((r0) => c.name + ' —' + r0.rel + '→ ' + (byId[r0.t] || r0.t) + ' (' + r0.card + ')');
+        const inc = O.relations.filter((r0) => r0.t === c.id).slice(0, 4).map((r0) => (byId[r0.s] || r0.s) + ' —' + r0.rel + '→ ' + c.name);
+        const mem = window.HR_MEMORY ? window.HR_MEMORY.nodes.filter((n) => (n.links || []).indexOf(c.id) >= 0) : [];
+        const props = (c.props || []).map((p) => p.id + ': ' + p.type).join(', ');
+        return { title: c.name, body:
+          '<div class="cw-fields"><div><span>Полоса</span><b>' + esc(l ? l.label : c.layer) + '</b></div><div><span>Тип</span><b>' + esc(c.kind) + '</b></div><div><span>Экземпляров в ABox</span><b>' + c.n + '</b></div><div><span>Записей памяти</span><b>' + mem.length + '</b></div></div>' +
+          '<p>' + esc(c.desc) + '</p>' + (props ? '<div class="cw-note">Свойства: ' + esc(props) + '</div>' : '') +
+          '<div class="cw-note">Исходящие: ' + esc(out.join('; ') || '—') + '</div><div class="cw-note">Входящие: ' + esc(inc.join('; ') || '—') + '</div>',
+          actions: [{ label: 'Закрыть', act: 'closeModal' }, { label: 'Показать связи', act: 'ontoLinks' }, { label: 'В память', act: 'gotoMemory', primary: true }] }; }
+      case 'memRecord': { const n0 = (window.HR_MEMORY ? window.HR_MEMORY.nodes : []).find((x) => x.id === ds.id); if (!n0) return null; const t = window.HR_MEMORY.topics.find((x) => x.id === n0.topic); return { title: n0.label, body: '<div class="cw-fields"><div><span>Тип</span><b>' + esc(n0.kind) + '</b></div><div><span>Тема</span><b>' + esc(t ? t.label : n0.topic) + '</b></div><div><span>Дата</span><b>' + esc(n0.at) + '</b></div><div><span>Источник</span><b>' + esc(n0.src) + '</b></div></div><p>' + esc(n0.note) + '</p>' + ((n0.links || []).length ? '<div class="cw-note">Классы онтологии: ' + esc(n0.links.join(', ')) + '</div>' : ''), actions: [{ label: 'Закрыть', act: 'closeModal' }] }; }
       case 'event': { const e = H.feed.find((x) => x.id === ds.id); return { title: e.candidate + ' · ' + e.text, body: '<div class="cw-fields"><div><span>Дата</span><b>' + e.date + '</b></div><div><span>Этап</span><b>' + esc(e.stage) + '</b></div><div><span>Роль</span><b>' + esc(e.role) + '</b></div><div><span>Событие</span><b>' + esc(e.id) + '</b></div></div>', actions: [{ label: 'Закрыть', act: 'closeModal' }] }; }
       case 'good': { const g = D.goods.find((x) => x.group === ds.id); return { title: g.group, body: '<div class="cw-fields"><div><span>Выручка</span><b>' + g.rev + ' млн ₽ (' + g.share + '%)</b></div><div><span>Склад</span><b>' + Number(g.stock).toLocaleString('ru-RU') + ' ' + esc(g.unit) + '</b></div><div><span>Покрытие</span><b>' + g.cover + ' дн</b></div><div><span>Оборот</span><b>' + g.days + ' дн</b></div><div><span>Маржа</span><b>' + g.margin + '%</b></div><div><span>Тренд</span><b>' + (g.trend > 0 ? '+' : '') + g.trend + '%</b></div></div><div class="cw-note">' + (g.cover <= 14 ? 'Дефицит: нужна предоплата заводу или альтернативный поставщик.' : g.cover >= 45 ? 'Затоваривание: скидка по складу закрывает месяц.' : 'Покрытие в норме.') + '</div>', actions: [{ label: 'Закрыть', act: 'closeModal' }, { label: 'Заявка заводу', act: 'openModalFrom', ds: { key: 'factoryOrder' }, primary: true }] }; }
       case 'alert': { const a = D.alerts[ds.idx]; return { title: a.title, body: '<p>' + esc(a.text) + '</p>', actions: [{ label: 'Закрыть', act: 'closeModal' }] }; }
@@ -278,7 +294,10 @@
     memStage(ds) { ST.hr.memStage = ds.v; ST.hr.memPage = 1; render(); },
     ontoSel(ds) { ST.hr.ontoSel = ds.v; ST.modal = { key: 'ontoClass', ds: { id: ds.id } }; render(); },
     ontoClear() { ST.hr.ontoSel = ''; ST.hr.ontoShow = 'Классы'; ST.hr.ontoRel = 'Связи'; render(); },
-    ontoLinks() { ST.modal = null; ST.hr.ontoRel = 'Связи'; ST.hr.ontoShow = 'Классы'; render(); }
+    ontoLinks() { ST.modal = null; ST.hr.ontoRel = 'Связи'; ST.hr.ontoShow = 'Классы'; render(); },
+    gotoMemory() { ST.modal = null; ST.hr.memView = 'Дерево'; ST.hr.memScope = 'Все'; ST.hr.memTopic = 'all'; ST.hr.memNode = null; navigate('hr', 'memory'); },
+    memTopic(ds) { ST.hr.memTopic = (ST.hr.memTopic === ds.v ? 'all' : ds.v); ST.hr.memNode = null; render(); },
+    memPick(ds) { ST.hr.memNode = ds.v; render(); }
   };
 
   /* ---------- assistant ---------- */
@@ -327,7 +346,7 @@
     hrFunnel: () => ({ name: 'hr-funnel.csv', head: ['stage', 'count', 'conv'], rows: H.funnel.map((f) => [f.stage, f.count, f.conv]) }),
     hrInterviews: () => ({ name: 'hr-interviews.csv', head: ['id', 'candidate', 'role', 'date', 'time', 'type', 'interviewer', 'score', 'status'], rows: H.interviews.map((i) => [i.id, i.candidate, i.role, i.date, i.time, i.type, i.interviewer, i.score, i.status]) }),
     hrFeed: () => ({ name: 'hr-feed.csv', head: ['id', 'date', 'candidate', 'role', 'text', 'stage'], rows: H.feed.map((e) => [e.id, e.date, e.candidate, e.role, e.text, e.stage]) }),
-    hrOntology: () => ({ name: 'hr-ontology.csv', head: ['type', 'name', 'kind', 'param', 'desc'], rows: O.classes.map((c) => ['class', c.name, c.kind, c.n, c.desc]).concat(O.instances.map((i) => ['instance', i.name, i.kind, '', i.desc])) }),
+    hrOntology: () => ({ name: 'hr-ontology.csv', head: ['type', 'name', 'kind', 'layer', 'param', 'desc'], rows: O.classes.map((c) => ['class', c.name, c.kind, c.layer, c.n, c.desc]).concat(O.relations.map((r0) => ['relation', r0.s + ' —' + r0.rel + '→ ' + r0.t, 'связь', '', r0.card, ''])) }),
     dealerGoods: () => ({ name: 'dealer-goods.csv', head: ['group', 'rev', 'share', 'stock', 'unit', 'cover', 'days', 'margin', 'trend'], rows: D.goods.map((g) => [g.group, g.rev, g.share, g.stock, g.unit, g.cover, g.days, g.margin, g.trend]) }),
     dealerTeam: () => ({ name: 'dealer-team.csv', head: ['name', 'role', 'plan', 'fact', 'margin', 'clients', 'calls', 'conv', 'debt'], rows: D.team.map((t) => [t.name, t.role, t.plan, t.fact, t.margin, t.clients, t.calls, t.conv, t.debt]) }),
     dealerClients: () => ({ name: 'dealer-clients.csv', head: ['name', 'segment', 'revenue', 'margin', 'term', 'trend'], rows: D.clients.map((c) => [c.name, c.segment, c.revenue, c.margin, c.term, c.trend]) }),
@@ -405,6 +424,7 @@
     { score: 80, tone: 'acc', title: 'Пять интервью без фидбека', effect: 'задержка 4 дня', deadline: '08.12', why: 'Интервью прошли, оценки не выставлены. Кандидаты ждут и продолжают поиск.', action: 'напомнить интервьюерам и собрать оценки' }
   ];
 
+  window.APP_RERENDER = render;
   function boot() {
     // initial route: hash > query > defaults
     const q = new URLSearchParams(location.search);

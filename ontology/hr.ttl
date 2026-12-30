@@ -1,0 +1,993 @@
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+@prefix mc: <https://cortex-work.example/hr#> .
+@prefix abox: <https://cortex-work.example/hr/abox#> .
+@prefix : <https://cortex-work.example/hr#> .
+
+
+# TBox HR-онтологии найма (cortex-work). Сгенерировано scripts/gen_hr_ontology.py
+
+<https://cortex-work.example/hr> a owl:Ontology ;
+  rdfs:label "HR ontology · recruitment"@en ; rdfs:label "Онтология найма"@ru .
+
+mc:Layer_base a owl:Class ; rdfs:label "Верхний уровень и стандарты"@ru ; rdfs:comment "Стандарты, документы, согласия и провенанс — фундамент онтологии."@ru .
+
+mc:Layer_org a owl:Class ; rdfs:label "Организация и роли"@ru ; rdfs:comment "Компания → подразделение → вакансия → роль → грейд; нанимающий, рекрутер, команда."@ru .
+
+mc:Layer_cand a owl:Class ; rdfs:label "Кандидаты и профиль"@ru ; rdfs:comment "Кандидат, резюме, навыки, опыт, образование, источники и скоринг."@ru .
+
+mc:Layer_funnel a owl:Class ; rdfs:label "Воронка и этапы"@ru ; rdfs:comment "Стадии, переходы, SLA, скрининг, отказы и причины."@ru .
+
+mc:Layer_interview a owl:Class ; rdfs:label "Интервью и оценка"@ru ; rdfs:comment "Интервью, вопросы, скоркарты, фидбек, тесты и решение комитета."@ru .
+
+mc:Layer_offer a owl:Class ; rdfs:label "Оффер и выход"@ru ; rdfs:comment "Оффер, условия, согласования, переговоры, выход и адаптация."@ru .
+
+mc:Layer_market a owl:Class ; rdfs:label "Источники и рынок"@ru ; rdfs:comment "Каналы, кампании, стоимость, конкуренты и зарплатные бенчмарки."@ru .
+
+mc:Layer_analytics a owl:Class ; rdfs:label "Метрики и риски"@ru ; rdfs:comment "Метрики найма, план, прогноз, риски вакансий, оповещения и отчёты."@ru .
+
+mc:Layer_asu a owl:Class ; rdfs:label "Управление и ИИ"@ru ; rdfs:comment "События, память, модели, агент, уроки, интеграции и источники данных."@ru .
+
+mc:standard a owl:Class ; rdfs:label "Стандарт"@ru ; rdfs:comment "Внешняя нормативная основа: HR Open Standards (HR-XML), ESCO, O*NET/SOC, ISO 30414, Schema.org (JobPosting, Person), GDPR/152-ФЗ, W3C OWL 2/SHACL/PROV-O."@ru ; mc:layer "base" ; mc:kind "категория" .
+
+mc:standard_code a owl:DatatypeProperty ; rdfs:label "code"@ru ; rdfs:domain mc:standard ; rdfs:range xsd:string .
+
+mc:standard_scope a owl:DatatypeProperty ; rdfs:label "scope"@ru ; rdfs:domain mc:standard ; rdfs:range xsd:string .
+
+mc:standard_url a owl:DatatypeProperty ; rdfs:label "url"@ru ; rdfs:domain mc:standard ; rdfs:range xsd:string .
+
+mc:doc a owl:Class ; rdfs:label "Документ"@ru ; rdfs:comment "Документ-основание: резюме, оффер, согласие ПДн, акт, регламент."@ru ; mc:layer "base" ; mc:kind "документ" .
+
+mc:doc_kind a owl:DatatypeProperty ; rdfs:label "kind"@ru ; rdfs:domain mc:doc ; rdfs:range xsd:string .
+
+mc:doc_date a owl:DatatypeProperty ; rdfs:label "date"@ru ; rdfs:domain mc:doc ; rdfs:range xsd:string .
+
+mc:policy a owl:Class ; rdfs:label "Политика / регламент"@ru ; rdfs:comment "Правило найма: SLA скрининга 2 дня, вилка до 250 тыс. без комитета, хранение резюме 6 мес."@ru ; mc:layer "base" ; mc:kind "правило" .
+
+mc:policy_code a owl:DatatypeProperty ; rdfs:label "code"@ru ; rdfs:domain mc:policy ; rdfs:range xsd:string .
+
+mc:policy_owner a owl:DatatypeProperty ; rdfs:label "owner"@ru ; rdfs:domain mc:policy ; rdfs:range xsd:string .
+
+mc:consent a owl:Class ; rdfs:label "Согласие ПДн"@ru ; rdfs:comment "Юридическое основание обработки персональных данных кандидата (152-ФЗ, GDPR)."@ru ; mc:layer "base" ; mc:kind "документ" .
+
+mc:consent_candidate a owl:DatatypeProperty ; rdfs:label "candidate"@ru ; rdfs:domain mc:consent ; rdfs:range xsd:string .
+
+mc:consent_at a owl:DatatypeProperty ; rdfs:label "at"@ru ; rdfs:domain mc:consent ; rdfs:range xsd:string .
+
+mc:consent_expires a owl:DatatypeProperty ; rdfs:label "expires"@ru ; rdfs:domain mc:consent ; rdfs:range xsd:string .
+
+mc:org a owl:Class ; rdfs:label "Компания"@ru ; rdfs:comment "Промышленный холдинг с подразделениями и площадками."@ru ; mc:layer "org" ; mc:kind "сущность" .
+
+mc:org_name a owl:DatatypeProperty ; rdfs:label "name"@ru ; rdfs:domain mc:org ; rdfs:range xsd:string .
+
+mc:dept a owl:Class ; rdfs:label "Подразделение"@ru ; rdfs:comment "Заказчик вакансии: ТОиР, Производство, Цифровизация, Закупки…"@ru ; mc:layer "org" ; mc:kind "категория" .
+
+mc:dept_name a owl:DatatypeProperty ; rdfs:label "name"@ru ; rdfs:domain mc:dept ; rdfs:range xsd:string .
+
+mc:dept_head a owl:DatatypeProperty ; rdfs:label "head"@ru ; rdfs:domain mc:dept ; rdfs:range xsd:string .
+
+mc:unit a owl:Class ; rdfs:label "Участок / функция"@ru ; rdfs:comment "Группа ролей внутри подразделения."@ru ; mc:layer "org" ; mc:kind "категория" .
+
+mc:unit_name a owl:DatatypeProperty ; rdfs:label "name"@ru ; rdfs:domain mc:unit ; rdfs:range xsd:string .
+
+mc:location a owl:Class ; rdfs:label "Локация"@ru ; rdfs:comment "Город/удалёнка и площадка работы."@ru ; mc:layer "org" ; mc:kind "категория" .
+
+mc:location_city a owl:DatatypeProperty ; rdfs:label "city"@ru ; rdfs:domain mc:location ; rdfs:range xsd:string .
+
+mc:location_remote a owl:DatatypeProperty ; rdfs:label "remote"@ru ; rdfs:domain mc:location ; rdfs:range xsd:string .
+
+mc:vacancy a owl:Class ; rdfs:label "Вакансия"@ru ; rdfs:comment "Открытая позиция: подразделение, грейд, приоритет, срок открытия, вилка."@ru ; mc:layer "org" ; mc:kind "документ" .
+
+mc:vacancy_code a owl:DatatypeProperty ; rdfs:label "code"@ru ; rdfs:domain mc:vacancy ; rdfs:range xsd:string .
+
+mc:vacancy_title a owl:DatatypeProperty ; rdfs:label "title"@ru ; rdfs:domain mc:vacancy ; rdfs:range xsd:string .
+
+mc:vacancy_dept a owl:DatatypeProperty ; rdfs:label "dept"@ru ; rdfs:domain mc:vacancy ; rdfs:range xsd:string .
+
+mc:vacancy_grade a owl:DatatypeProperty ; rdfs:label "grade"@ru ; rdfs:domain mc:vacancy ; rdfs:range xsd:string .
+
+mc:vacancy_priority a owl:DatatypeProperty ; rdfs:label "priority"@ru ; rdfs:domain mc:vacancy ; rdfs:range xsd:string .
+
+mc:vacancy_daysOpen a owl:DatatypeProperty ; rdfs:label "daysOpen"@ru ; rdfs:domain mc:vacancy ; rdfs:range xsd:string .
+
+mc:vacancy_target a owl:DatatypeProperty ; rdfs:label "target"@ru ; rdfs:domain mc:vacancy ; rdfs:range xsd:string .
+
+mc:vacancy_found a owl:DatatypeProperty ; rdfs:label "found"@ru ; rdfs:domain mc:vacancy ; rdfs:range xsd:string .
+
+mc:vacancy_salary a owl:DatatypeProperty ; rdfs:label "salary"@ru ; rdfs:domain mc:vacancy ; rdfs:range xsd:string .
+
+mc:requisition a owl:Class ; rdfs:label "Заявка на подбор"@ru ; rdfs:comment "Заявка нанимающего: обоснование, бюджет, срок закрытия."@ru ; mc:layer "org" ; mc:kind "документ" .
+
+mc:requisition_number a owl:DatatypeProperty ; rdfs:label "number"@ru ; rdfs:domain mc:requisition ; rdfs:range xsd:string .
+
+mc:requisition_approved a owl:DatatypeProperty ; rdfs:label "approved"@ru ; rdfs:domain mc:requisition ; rdfs:range xsd:string .
+
+mc:role a owl:Class ; rdfs:label "Роль"@ru ; rdfs:comment "Семейство ролей и профессия (ESCO/O*NET occupation)."@ru ; mc:layer "org" ; mc:kind "категория" .
+
+mc:role_name a owl:DatatypeProperty ; rdfs:label "name"@ru ; rdfs:domain mc:role ; rdfs:range xsd:string .
+
+mc:role_family a owl:DatatypeProperty ; rdfs:label "family"@ru ; rdfs:domain mc:role ; rdfs:range xsd:string .
+
+mc:grade a owl:Class ; rdfs:label "Грейд"@ru ; rdfs:comment "Уровень роли: рабочий, специалист, руководитель."@ru ; mc:layer "org" ; mc:kind "категория" .
+
+mc:grade_level a owl:DatatypeProperty ; rdfs:label "level"@ru ; rdfs:domain mc:grade ; rdfs:range xsd:string .
+
+mc:grade_band a owl:DatatypeProperty ; rdfs:label "band"@ru ; rdfs:domain mc:grade ; rdfs:range xsd:string .
+
+mc:jobprofile a owl:Class ; rdfs:label "Профиль должности"@ru ; rdfs:comment "Требования, задачи и навыки роли."@ru ; mc:layer "org" ; mc:kind "документ" .
+
+mc:jobprofile_summary a owl:DatatypeProperty ; rdfs:label "summary"@ru ; rdfs:domain mc:jobprofile ; rdfs:range xsd:string .
+
+mc:hm a owl:Class ; rdfs:label "Нанимающий руководитель"@ru ; rdfs:comment "Владелец вакансии."@ru ; mc:layer "org" ; mc:kind "человек" .
+
+mc:hm_name a owl:DatatypeProperty ; rdfs:label "name"@ru ; rdfs:domain mc:hm ; rdfs:range xsd:string .
+
+mc:hm_dept a owl:DatatypeProperty ; rdfs:label "dept"@ru ; rdfs:domain mc:hm ; rdfs:range xsd:string .
+
+mc:recruiter a owl:Class ; rdfs:label "Рекрутер"@ru ; rdfs:comment "Ведёт вакансии и кандидатов, назначает интервью."@ru ; mc:layer "org" ; mc:kind "человек" .
+
+mc:recruiter_name a owl:DatatypeProperty ; rdfs:label "name"@ru ; rdfs:domain mc:recruiter ; rdfs:range xsd:string .
+
+mc:recruiter_role a owl:DatatypeProperty ; rdfs:label "role"@ru ; rdfs:domain mc:recruiter ; rdfs:range xsd:string .
+
+mc:employee a owl:Class ; rdfs:label "Сотрудник"@ru ; rdfs:comment "Работник компании; новый сотрудник после выхода."@ru ; mc:layer "org" ; mc:kind "человек" .
+
+mc:employee_name a owl:DatatypeProperty ; rdfs:label "name"@ru ; rdfs:domain mc:employee ; rdfs:range xsd:string .
+
+mc:employee_dept a owl:DatatypeProperty ; rdfs:label "dept"@ru ; rdfs:domain mc:employee ; rdfs:range xsd:string .
+
+mc:employee_hiredAt a owl:DatatypeProperty ; rdfs:label "hiredAt"@ru ; rdfs:domain mc:employee ; rdfs:range xsd:string .
+
+mc:team a owl:Class ; rdfs:label "Команда подбора"@ru ; rdfs:comment "Рекрутеры и интервьюеры, распределение нагрузки."@ru ; mc:layer "org" ; mc:kind "сущность" .
+
+mc:team_size a owl:DatatypeProperty ; rdfs:label "size"@ru ; rdfs:domain mc:team ; rdfs:range xsd:string .
+
+mc:workload a owl:Class ; rdfs:label "Нагрузка"@ru ; rdfs:comment "Число активных вакансий и интервью на рекрутера."@ru ; mc:layer "org" ; mc:kind "показатель" .
+
+mc:workload_vacancies a owl:DatatypeProperty ; rdfs:label "vacancies"@ru ; rdfs:domain mc:workload ; rdfs:range xsd:string .
+
+mc:workload_interviews a owl:DatatypeProperty ; rdfs:label "interviews"@ru ; rdfs:domain mc:workload ; rdfs:range xsd:string .
+
+mc:budget a owl:Class ; rdfs:label "Бюджет найма"@ru ; rdfs:comment "Бюджет на источники и агентства."@ru ; mc:layer "org" ; mc:kind "показатель" .
+
+mc:budget_amount a owl:DatatypeProperty ; rdfs:label "amount"@ru ; rdfs:domain mc:budget ; rdfs:range xsd:string .
+
+mc:budget_unit a owl:DatatypeProperty ; rdfs:label "unit"@ru ; rdfs:domain mc:budget ; rdfs:range xsd:string .
+
+mc:candidate a owl:Class ; rdfs:label "Кандидат"@ru ; rdfs:comment "Составной профиль: контакты, резюме, навыки, этап, скоринг, риск."@ru ; mc:layer "cand" ; mc:kind "человек" .
+
+mc:candidate_name a owl:DatatypeProperty ; rdfs:label "name"@ru ; rdfs:domain mc:candidate ; rdfs:range xsd:string .
+
+mc:candidate_role a owl:DatatypeProperty ; rdfs:label "role"@ru ; rdfs:domain mc:candidate ; rdfs:range xsd:string .
+
+mc:candidate_stage a owl:DatatypeProperty ; rdfs:label "stage"@ru ; rdfs:domain mc:candidate ; rdfs:range xsd:string .
+
+mc:candidate_daysInStage a owl:DatatypeProperty ; rdfs:label "daysInStage"@ru ; rdfs:domain mc:candidate ; rdfs:range xsd:string .
+
+mc:candidate_score a owl:DatatypeProperty ; rdfs:label "score"@ru ; rdfs:domain mc:candidate ; rdfs:range xsd:string .
+
+mc:candidate_source a owl:DatatypeProperty ; rdfs:label "source"@ru ; rdfs:domain mc:candidate ; rdfs:range xsd:string .
+
+mc:candidate_salary a owl:DatatypeProperty ; rdfs:label "salary"@ru ; rdfs:domain mc:candidate ; rdfs:range xsd:string .
+
+mc:candidate_city a owl:DatatypeProperty ; rdfs:label "city"@ru ; rdfs:domain mc:candidate ; rdfs:range xsd:string .
+
+mc:candidate_risk a owl:DatatypeProperty ; rdfs:label "risk"@ru ; rdfs:domain mc:candidate ; rdfs:range xsd:string .
+
+mc:resume a owl:Class ; rdfs:label "Резюме"@ru ; rdfs:comment "Файл/парсинг резюме, версия и дата загрузки."@ru ; mc:layer "cand" ; mc:kind "документ" .
+
+mc:resume_file a owl:DatatypeProperty ; rdfs:label "file"@ru ; rdfs:domain mc:resume ; rdfs:range xsd:string .
+
+mc:resume_parsed a owl:DatatypeProperty ; rdfs:label "parsed"@ru ; rdfs:domain mc:resume ; rdfs:range xsd:string .
+
+mc:resume_at a owl:DatatypeProperty ; rdfs:label "at"@ru ; rdfs:domain mc:resume ; rdfs:range xsd:string .
+
+mc:profile a owl:Class ; rdfs:label "Профиль кандидата"@ru ; rdfs:comment "Нормализованный профиль: опыт, навыки, ожидания."@ru ; mc:layer "cand" ; mc:kind "документ" .
+
+mc:profile_completeness a owl:DatatypeProperty ; rdfs:label "completeness"@ru ; rdfs:domain mc:profile ; rdfs:range xsd:string .
+
+mc:skill a owl:Class ; rdfs:label "Навык"@ru ; rdfs:comment "Компетенция (ESCO skill): надёжность оборудования, аналитика, КИПиА."@ru ; mc:layer "cand" ; mc:kind "показатель" .
+
+mc:skill_name a owl:DatatypeProperty ; rdfs:label "name"@ru ; rdfs:domain mc:skill ; rdfs:range xsd:string .
+
+mc:skill_type a owl:DatatypeProperty ; rdfs:label "type"@ru ; rdfs:domain mc:skill ; rdfs:range xsd:string .
+
+mc:competency a owl:Class ; rdfs:label "Компетенция"@ru ; rdfs:comment "Поведенческая/техническая компетенция и уровень."@ru ; mc:layer "cand" ; mc:kind "показатель" .
+
+mc:competency_name a owl:DatatypeProperty ; rdfs:label "name"@ru ; rdfs:domain mc:competency ; rdfs:range xsd:string .
+
+mc:competency_level a owl:DatatypeProperty ; rdfs:label "level"@ru ; rdfs:domain mc:competency ; rdfs:range xsd:string .
+
+mc:education a owl:Class ; rdfs:label "Образование"@ru ; rdfs:comment "ВУЗ/колледж, специальность, год."@ru ; mc:layer "cand" ; mc:kind "сущность" .
+
+mc:education_institution a owl:DatatypeProperty ; rdfs:label "institution"@ru ; rdfs:domain mc:education ; rdfs:range xsd:string .
+
+mc:education_major a owl:DatatypeProperty ; rdfs:label "major"@ru ; rdfs:domain mc:education ; rdfs:range xsd:string .
+
+mc:experience a owl:Class ; rdfs:label "Опыт работы"@ru ; rdfs:comment "Место работы, роль, период и отрасль (нефтехимия/производство)."@ru ; mc:layer "cand" ; mc:kind "сущность" .
+
+mc:experience_company a owl:DatatypeProperty ; rdfs:label "company"@ru ; rdfs:domain mc:experience ; rdfs:range xsd:string .
+
+mc:experience_role a owl:DatatypeProperty ; rdfs:label "role"@ru ; rdfs:domain mc:experience ; rdfs:range xsd:string .
+
+mc:experience_years a owl:DatatypeProperty ; rdfs:label "years"@ru ; rdfs:domain mc:experience ; rdfs:range xsd:string .
+
+mc:language a owl:Class ; rdfs:label "Язык"@ru ; rdfs:comment "Язык и уровень владения."@ru ; mc:layer "cand" ; mc:kind "категория" .
+
+mc:language_name a owl:DatatypeProperty ; rdfs:label "name"@ru ; rdfs:domain mc:language ; rdfs:range xsd:string .
+
+mc:language_level a owl:DatatypeProperty ; rdfs:label "level"@ru ; rdfs:domain mc:language ; rdfs:range xsd:string .
+
+mc:certificate a owl:Class ; rdfs:label "Сертификат / допуск"@ru ; rdfs:comment "Профессиональный сертификат и допуски."@ru ; mc:layer "cand" ; mc:kind "документ" .
+
+mc:certificate_name a owl:DatatypeProperty ; rdfs:label "name"@ru ; rdfs:domain mc:certificate ; rdfs:range xsd:string .
+
+mc:certificate_until a owl:DatatypeProperty ; rdfs:label "until"@ru ; rdfs:domain mc:certificate ; rdfs:range xsd:string .
+
+mc:source a owl:Class ; rdfs:label "Источник"@ru ; rdfs:comment "Канал привлечения: hh, карьерный сайт, реферал, агентство, LinkedIn."@ru ; mc:layer "cand" ; mc:kind "поток" .
+
+mc:source_name a owl:DatatypeProperty ; rdfs:label "name"@ru ; rdfs:domain mc:source ; rdfs:range xsd:string .
+
+mc:source_count a owl:DatatypeProperty ; rdfs:label "count"@ru ; rdfs:domain mc:source ; rdfs:range xsd:string .
+
+mc:source_hired a owl:DatatypeProperty ; rdfs:label "hired"@ru ; rdfs:domain mc:source ; rdfs:range xsd:string .
+
+mc:source_cost a owl:DatatypeProperty ; rdfs:label "cost"@ru ; rdfs:domain mc:source ; rdfs:range xsd:string .
+
+mc:referral a owl:Class ; rdfs:label "Реферал"@ru ; rdfs:comment "Внутренняя рекомендация сотрудника."@ru ; mc:layer "cand" ; mc:kind "поток" .
+
+mc:referral_referrer a owl:DatatypeProperty ; rdfs:label "referrer"@ru ; rdfs:domain mc:referral ; rdfs:range xsd:string .
+
+mc:agency a owl:Class ; rdfs:label "Агентство"@ru ; rdfs:comment "Внешний подрядчик по подбору."@ru ; mc:layer "cand" ; mc:kind "поток" .
+
+mc:agency_name a owl:DatatypeProperty ; rdfs:label "name"@ru ; rdfs:domain mc:agency ; rdfs:range xsd:string .
+
+mc:agency_fee a owl:DatatypeProperty ; rdfs:label "fee"@ru ; rdfs:domain mc:agency ; rdfs:range xsd:string .
+
+mc:pool a owl:Class ; rdfs:label "Кадровый резерв"@ru ; rdfs:comment "Сохранённые кандидаты на будущие вакансии."@ru ; mc:layer "cand" ; mc:kind "сущность" .
+
+mc:pool_size a owl:DatatypeProperty ; rdfs:label "size"@ru ; rdfs:domain mc:pool ; rdfs:range xsd:string .
+
+mc:scoring a owl:Class ; rdfs:label "Скоринг"@ru ; rdfs:comment "Оценка соответствия профиля требованиям вакансии."@ru ; mc:layer "cand" ; mc:kind "показатель" .
+
+mc:scoring_score a owl:DatatypeProperty ; rdfs:label "score"@ru ; rdfs:domain mc:scoring ; rdfs:range xsd:string .
+
+mc:scoring_threshold a owl:DatatypeProperty ; rdfs:label "threshold"@ru ; rdfs:domain mc:scoring ; rdfs:range xsd:string .
+
+mc:scoring_model a owl:DatatypeProperty ; rdfs:label "model"@ru ; rdfs:domain mc:scoring ; rdfs:range xsd:string .
+
+mc:stage a owl:Class ; rdfs:label "Этап воронки"@ru ; rdfs:comment "Отклик, скрининг, интервью, финал, оффер."@ru ; mc:layer "funnel" ; mc:kind "этап" .
+
+mc:stage_name a owl:DatatypeProperty ; rdfs:label "name"@ru ; rdfs:domain mc:stage ; rdfs:range xsd:string .
+
+mc:stage_order a owl:DatatypeProperty ; rdfs:label "order"@ru ; rdfs:domain mc:stage ; rdfs:range xsd:string .
+
+mc:application a owl:Class ; rdfs:label "Отклик"@ru ; rdfs:comment "Заявка кандидата на вакансию: дата, источник, статус."@ru ; mc:layer "funnel" ; mc:kind "событие" .
+
+mc:application_at a owl:DatatypeProperty ; rdfs:label "at"@ru ; rdfs:domain mc:application ; rdfs:range xsd:string .
+
+mc:application_status a owl:DatatypeProperty ; rdfs:label "status"@ru ; rdfs:domain mc:application ; rdfs:range xsd:string .
+
+mc:funnel a owl:Class ; rdfs:label "Воронка найма"@ru ; rdfs:comment "Сквозная воронка: конверсия от отклика до оффера."@ru ; mc:layer "funnel" ; mc:kind "показатель" .
+
+mc:funnel_from a owl:DatatypeProperty ; rdfs:label "from"@ru ; rdfs:domain mc:funnel ; rdfs:range xsd:string .
+
+mc:funnel_to a owl:DatatypeProperty ; rdfs:label "to"@ru ; rdfs:domain mc:funnel ; rdfs:range xsd:string .
+
+mc:funnel_conv a owl:DatatypeProperty ; rdfs:label "conv"@ru ; rdfs:domain mc:funnel ; rdfs:range xsd:string .
+
+mc:transition a owl:Class ; rdfs:label "Переход этапа"@ru ; rdfs:comment "Смена статуса кандидата с датой и инициатором."@ru ; mc:layer "funnel" ; mc:kind "событие" .
+
+mc:transition_at a owl:DatatypeProperty ; rdfs:label "at"@ru ; rdfs:domain mc:transition ; rdfs:range xsd:string .
+
+mc:transition_by a owl:DatatypeProperty ; rdfs:label "by"@ru ; rdfs:domain mc:transition ; rdfs:range xsd:string .
+
+mc:sla a owl:Class ; rdfs:label "SLA этапа"@ru ; rdfs:comment "Срок реакции на этапе: скрининг 2 дня, фидбек 1 день."@ru ; mc:layer "funnel" ; mc:kind "правило" .
+
+mc:sla_name a owl:DatatypeProperty ; rdfs:label "name"@ru ; rdfs:domain mc:sla ; rdfs:range xsd:string .
+
+mc:sla_hours a owl:DatatypeProperty ; rdfs:label "hours"@ru ; rdfs:domain mc:sla ; rdfs:range xsd:string .
+
+mc:task a owl:Class ; rdfs:label "Задача рекрутера"@ru ; rdfs:comment "Действие по кандидату: позвонить, назначить, напомнить."@ru ; mc:layer "funnel" ; mc:kind "событие" .
+
+mc:task_due a owl:DatatypeProperty ; rdfs:label "due"@ru ; rdfs:domain mc:task ; rdfs:range xsd:string .
+
+mc:task_status a owl:DatatypeProperty ; rdfs:label "status"@ru ; rdfs:domain mc:task ; rdfs:range xsd:string .
+
+mc:reminder a owl:Class ; rdfs:label "Напоминание"@ru ; rdfs:comment "Авто-напоминание по SLA."@ru ; mc:layer "funnel" ; mc:kind "событие" .
+
+mc:reminder_at a owl:DatatypeProperty ; rdfs:label "at"@ru ; rdfs:domain mc:reminder ; rdfs:range xsd:string .
+
+mc:screening a owl:Class ; rdfs:label "Скрининг"@ru ; rdfs:comment "Короткий разговор: ожидания, срок выхода, вилка."@ru ; mc:layer "funnel" ; mc:kind "событие" .
+
+mc:screening_result a owl:DatatypeProperty ; rdfs:label "result"@ru ; rdfs:domain mc:screening ; rdfs:range xsd:string .
+
+mc:screening_at a owl:DatatypeProperty ; rdfs:label "at"@ru ; rdfs:domain mc:screening ; rdfs:range xsd:string .
+
+mc:rejection a owl:Class ; rdfs:label "Отказ кандидату"@ru ; rdfs:comment "Решение об отказе и причина."@ru ; mc:layer "funnel" ; mc:kind "событие" .
+
+mc:rejection_reason a owl:DatatypeProperty ; rdfs:label "reason"@ru ; rdfs:domain mc:rejection ; rdfs:range xsd:string .
+
+mc:rejection_at a owl:DatatypeProperty ; rdfs:label "at"@ru ; rdfs:domain mc:rejection ; rdfs:range xsd:string .
+
+mc:reason a owl:Class ; rdfs:label "Причина отказа"@ru ; rdfs:comment "Зарплатные ожидания, нет опыта, техтест, контроффер…"@ru ; mc:layer "funnel" ; mc:kind "причина" .
+
+mc:reason_name a owl:DatatypeProperty ; rdfs:label "name"@ru ; rdfs:domain mc:reason ; rdfs:range xsd:string .
+
+mc:reason_count a owl:DatatypeProperty ; rdfs:label "count"@ru ; rdfs:domain mc:reason ; rdfs:range xsd:string .
+
+mc:withdraw a owl:Class ; rdfs:label "Отказ кандидата"@ru ; rdfs:comment "Кандидат сам снялся с процесса."@ru ; mc:layer "funnel" ; mc:kind "событие" .
+
+mc:withdraw_at a owl:DatatypeProperty ; rdfs:label "at"@ru ; rdfs:domain mc:withdraw ; rdfs:range xsd:string .
+
+mc:withdraw_reason a owl:DatatypeProperty ; rdfs:label "reason"@ru ; rdfs:domain mc:withdraw ; rdfs:range xsd:string .
+
+mc:duplicate a owl:Class ; rdfs:label "Дубль кандидата"@ru ; rdfs:comment "Повторный отклик/склейка профилей."@ru ; mc:layer "funnel" ; mc:kind "событие" .
+
+mc:duplicate_merged a owl:DatatypeProperty ; rdfs:label "merged"@ru ; rdfs:domain mc:duplicate ; rdfs:range xsd:string .
+
+mc:interview a owl:Class ; rdfs:label "Интервью"@ru ; rdfs:comment "Встреча с оценкой, интервьюером и фидбеком."@ru ; mc:layer "interview" ; mc:kind "событие" .
+
+mc:interview_candidate a owl:DatatypeProperty ; rdfs:label "candidate"@ru ; rdfs:domain mc:interview ; rdfs:range xsd:string .
+
+mc:interview_role a owl:DatatypeProperty ; rdfs:label "role"@ru ; rdfs:domain mc:interview ; rdfs:range xsd:string .
+
+mc:interview_date a owl:DatatypeProperty ; rdfs:label "date"@ru ; rdfs:domain mc:interview ; rdfs:range xsd:string .
+
+mc:interview_time a owl:DatatypeProperty ; rdfs:label "time"@ru ; rdfs:domain mc:interview ; rdfs:range xsd:string .
+
+mc:interview_type a owl:DatatypeProperty ; rdfs:label "type"@ru ; rdfs:domain mc:interview ; rdfs:range xsd:string .
+
+mc:interview_interviewer a owl:DatatypeProperty ; rdfs:label "interviewer"@ru ; rdfs:domain mc:interview ; rdfs:range xsd:string .
+
+mc:interview_score a owl:DatatypeProperty ; rdfs:label "score"@ru ; rdfs:domain mc:interview ; rdfs:range xsd:string .
+
+mc:interview_status a owl:DatatypeProperty ; rdfs:label "status"@ru ; rdfs:domain mc:interview ; rdfs:range xsd:string .
+
+mc:interviewplan a owl:Class ; rdfs:label "План интервью"@ru ; rdfs:comment "Структура встречи: блоки, тайминг, участники."@ru ; mc:layer "interview" ; mc:kind "документ" .
+
+mc:interviewplan_blocks a owl:DatatypeProperty ; rdfs:label "blocks"@ru ; rdfs:domain mc:interviewplan ; rdfs:range xsd:string .
+
+mc:question a owl:Class ; rdfs:label "Вопрос интервью"@ru ; rdfs:comment "Вопрос из банка под роль/компетенцию."@ru ; mc:layer "interview" ; mc:kind "документ" .
+
+mc:question_text a owl:DatatypeProperty ; rdfs:label "text"@ru ; rdfs:domain mc:question ; rdfs:range xsd:string .
+
+mc:question_competency a owl:DatatypeProperty ; rdfs:label "competency"@ru ; rdfs:domain mc:question ; rdfs:range xsd:string .
+
+mc:scorecard a owl:Class ; rdfs:label "Оценочный лист"@ru ; rdfs:comment "Шкала оценки по критериям."@ru ; mc:layer "interview" ; mc:kind "документ" .
+
+mc:scorecard_criteria a owl:DatatypeProperty ; rdfs:label "criteria"@ru ; rdfs:domain mc:scorecard ; rdfs:range xsd:string .
+
+mc:scorecard_scale a owl:DatatypeProperty ; rdfs:label "scale"@ru ; rdfs:domain mc:scorecard ; rdfs:range xsd:string .
+
+mc:feedback a owl:Class ; rdfs:label "Фидбек"@ru ; rdfs:comment "Оценка интервьюера: сильные стороны, риски, рекомендация."@ru ; mc:layer "interview" ; mc:kind "документ" .
+
+mc:feedback_score a owl:DatatypeProperty ; rdfs:label "score"@ru ; rdfs:domain mc:feedback ; rdfs:range xsd:string .
+
+mc:feedback_decision a owl:DatatypeProperty ; rdfs:label "decision"@ru ; rdfs:domain mc:feedback ; rdfs:range xsd:string .
+
+mc:interviewer a owl:Class ; rdfs:label "Интервьюер"@ru ; rdfs:comment "Проводит интервью и выставляет оценку."@ru ; mc:layer "interview" ; mc:kind "человек" .
+
+mc:interviewer_name a owl:DatatypeProperty ; rdfs:label "name"@ru ; rdfs:domain mc:interviewer ; rdfs:range xsd:string .
+
+mc:interviewer_role a owl:DatatypeProperty ; rdfs:label "role"@ru ; rdfs:domain mc:interviewer ; rdfs:range xsd:string .
+
+mc:panel a owl:Class ; rdfs:label "Панель интервью"@ru ; rdfs:comment "Комиссия из нескольких интервьюеров."@ru ; mc:layer "interview" ; mc:kind "сущность" .
+
+mc:panel_members a owl:DatatypeProperty ; rdfs:label "members"@ru ; rdfs:domain mc:panel ; rdfs:range xsd:string .
+
+mc:assessment a owl:Class ; rdfs:label "Ассессмент"@ru ; rdfs:comment "Проверка компетенций на кейсах."@ru ; mc:layer "interview" ; mc:kind "событие" .
+
+mc:assessment_result a owl:DatatypeProperty ; rdfs:label "result"@ru ; rdfs:domain mc:assessment ; rdfs:range xsd:string .
+
+mc:test a owl:Class ; rdfs:label "Тестовое задание"@ru ; rdfs:comment "Практическое задание с оценкой."@ru ; mc:layer "interview" ; mc:kind "событие" .
+
+mc:test_kind a owl:DatatypeProperty ; rdfs:label "kind"@ru ; rdfs:domain mc:test ; rdfs:range xsd:string .
+
+mc:test_score a owl:DatatypeProperty ; rdfs:label "score"@ru ; rdfs:domain mc:test ; rdfs:range xsd:string .
+
+mc:checklist a owl:Class ; rdfs:label "Чек-лист"@ru ; rdfs:comment "Проверка комплектности оценки."@ru ; mc:layer "interview" ; mc:kind "документ" .
+
+mc:checklist_items a owl:DatatypeProperty ; rdfs:label "items"@ru ; rdfs:domain mc:checklist ; rdfs:range xsd:string .
+
+mc:decision a owl:Class ; rdfs:label "Решение"@ru ; rdfs:comment "Выбор: финал, оффер, отказ, пауза."@ru ; mc:layer "interview" ; mc:kind "решение" .
+
+mc:decision_kind a owl:DatatypeProperty ; rdfs:label "kind"@ru ; rdfs:domain mc:decision ; rdfs:range xsd:string .
+
+mc:decision_at a owl:DatatypeProperty ; rdfs:label "at"@ru ; rdfs:domain mc:decision ; rdfs:range xsd:string .
+
+mc:committee a owl:Class ; rdfs:label "Комитет"@ru ; rdfs:comment "Согласование оффера выше порога вилки."@ru ; mc:layer "interview" ; mc:kind "сущность" .
+
+mc:committee_meets a owl:DatatypeProperty ; rdfs:label "meets"@ru ; rdfs:domain mc:committee ; rdfs:range xsd:string .
+
+mc:offer a owl:Class ; rdfs:label "Оффер"@ru ; rdfs:comment "Предложение условий кандидату."@ru ; mc:layer "offer" ; mc:kind "документ" .
+
+mc:offer_candidate a owl:DatatypeProperty ; rdfs:label "candidate"@ru ; rdfs:domain mc:offer ; rdfs:range xsd:string .
+
+mc:offer_salary a owl:DatatypeProperty ; rdfs:label "salary"@ru ; rdfs:domain mc:offer ; rdfs:range xsd:string .
+
+mc:offer_status a owl:DatatypeProperty ; rdfs:label "status"@ru ; rdfs:domain mc:offer ; rdfs:range xsd:string .
+
+mc:offer_date a owl:DatatypeProperty ; rdfs:label "date"@ru ; rdfs:domain mc:offer ; rdfs:range xsd:string .
+
+mc:terms a owl:Class ; rdfs:label "Условия оффера"@ru ; rdfs:comment "Вилка, бонус, дата выхода, график, релокация."@ru ; mc:layer "offer" ; mc:kind "документ" .
+
+mc:terms_salary a owl:DatatypeProperty ; rdfs:label "salary"@ru ; rdfs:domain mc:terms ; rdfs:range xsd:string .
+
+mc:terms_bonus a owl:DatatypeProperty ; rdfs:label "bonus"@ru ; rdfs:domain mc:terms ; rdfs:range xsd:string .
+
+mc:terms_start a owl:DatatypeProperty ; rdfs:label "start"@ru ; rdfs:domain mc:terms ; rdfs:range xsd:string .
+
+mc:salary a owl:Class ; rdfs:label "Зарплата"@ru ; rdfs:comment "Вилка и медиана по рынку."@ru ; mc:layer "offer" ; mc:kind "показатель" .
+
+mc:salary_min a owl:DatatypeProperty ; rdfs:label "min"@ru ; rdfs:domain mc:salary ; rdfs:range xsd:string .
+
+mc:salary_max a owl:DatatypeProperty ; rdfs:label "max"@ru ; rdfs:domain mc:salary ; rdfs:range xsd:string .
+
+mc:salary_median a owl:DatatypeProperty ; rdfs:label "median"@ru ; rdfs:domain mc:salary ; rdfs:range xsd:string .
+
+mc:bonus a owl:Class ; rdfs:label "Бонус"@ru ; rdfs:comment "Квартальный/годовой бонус."@ru ; mc:layer "offer" ; mc:kind "показатель" .
+
+mc:bonus_amount a owl:DatatypeProperty ; rdfs:label "amount"@ru ; rdfs:domain mc:bonus ; rdfs:range xsd:string .
+
+mc:approver a owl:Class ; rdfs:label "Согласующий"@ru ; rdfs:comment "Руководитель, который утверждает оффер."@ru ; mc:layer "offer" ; mc:kind "человек" .
+
+mc:approver_name a owl:DatatypeProperty ; rdfs:label "name"@ru ; rdfs:domain mc:approver ; rdfs:range xsd:string .
+
+mc:approval a owl:Class ; rdfs:label "Согласование"@ru ; rdfs:comment "Маршрут утверждения оффера."@ru ; mc:layer "offer" ; mc:kind "событие" .
+
+mc:approval_status a owl:DatatypeProperty ; rdfs:label "status"@ru ; rdfs:domain mc:approval ; rdfs:range xsd:string .
+
+mc:approval_at a owl:DatatypeProperty ; rdfs:label "at"@ru ; rdfs:domain mc:approval ; rdfs:range xsd:string .
+
+mc:negotiation a owl:Class ; rdfs:label "Переговоры"@ru ; rdfs:comment "Обсуждение условий с кандидатом."@ru ; mc:layer "offer" ; mc:kind "событие" .
+
+mc:negotiation_rounds a owl:DatatypeProperty ; rdfs:label "rounds"@ru ; rdfs:domain mc:negotiation ; rdfs:range xsd:string .
+
+mc:counteroffer a owl:Class ; rdfs:label "Контроффер"@ru ; rdfs:comment "Встречное предложение работодателя."@ru ; mc:layer "offer" ; mc:kind "событие" .
+
+mc:counteroffer_amount a owl:DatatypeProperty ; rdfs:label "amount"@ru ; rdfs:domain mc:counteroffer ; rdfs:range xsd:string .
+
+mc:acceptance a owl:Class ; rdfs:label "Принятие оффера"@ru ; rdfs:comment "Кандидат принял условия."@ru ; mc:layer "offer" ; mc:kind "событие" .
+
+mc:acceptance_at a owl:DatatypeProperty ; rdfs:label "at"@ru ; rdfs:domain mc:acceptance ; rdfs:range xsd:string .
+
+mc:decline a owl:Class ; rdfs:label "Отклонение оффера"@ru ; rdfs:comment "Кандидат отказался от оффера."@ru ; mc:layer "offer" ; mc:kind "событие" .
+
+mc:decline_reason a owl:DatatypeProperty ; rdfs:label "reason"@ru ; rdfs:domain mc:decline ; rdfs:range xsd:string .
+
+mc:hire a owl:Class ; rdfs:label "Выход на работу"@ru ; rdfs:comment "Фактический старт сотрудника."@ru ; mc:layer "offer" ; mc:kind "событие" .
+
+mc:hire_at a owl:DatatypeProperty ; rdfs:label "at"@ru ; rdfs:domain mc:hire ; rdfs:range xsd:string .
+
+mc:onboarding a owl:Class ; rdfs:label "Адаптация"@ru ; rdfs:comment "Программа первых месяцев."@ru ; mc:layer "offer" ; mc:kind "событие" .
+
+mc:onboarding_days a owl:DatatypeProperty ; rdfs:label "days"@ru ; rdfs:domain mc:onboarding ; rdfs:range xsd:string .
+
+mc:mentor a owl:Class ; rdfs:label "Наставник"@ru ; rdfs:comment "Закреплённый наставник новичка."@ru ; mc:layer "offer" ; mc:kind "человек" .
+
+mc:mentor_name a owl:DatatypeProperty ; rdfs:label "name"@ru ; rdfs:domain mc:mentor ; rdfs:range xsd:string .
+
+mc:probation a owl:Class ; rdfs:label "Испытательный срок"@ru ; rdfs:comment "Срок и результат испытательного."@ru ; mc:layer "offer" ; mc:kind "событие" .
+
+mc:probation_months a owl:DatatypeProperty ; rdfs:label "months"@ru ; rdfs:domain mc:probation ; rdfs:range xsd:string .
+
+mc:probation_passed a owl:DatatypeProperty ; rdfs:label "passed"@ru ; rdfs:domain mc:probation ; rdfs:range xsd:string .
+
+mc:market a owl:Class ; rdfs:label "Рынок труда"@ru ; rdfs:comment "Ситуация по ролям: дефицит, конкуренция, ставки."@ru ; mc:layer "market" ; mc:kind "сущность" .
+
+mc:market_region a owl:DatatypeProperty ; rdfs:label "region"@ru ; rdfs:domain mc:market ; rdfs:range xsd:string .
+
+mc:channel a owl:Class ; rdfs:label "Канал"@ru ; rdfs:comment "Канал привлечения с метриками."@ru ; mc:layer "market" ; mc:kind "поток" .
+
+mc:channel_name a owl:DatatypeProperty ; rdfs:label "name"@ru ; rdfs:domain mc:channel ; rdfs:range xsd:string .
+
+mc:channel_conv a owl:DatatypeProperty ; rdfs:label "conv"@ru ; rdfs:domain mc:channel ; rdfs:range xsd:string .
+
+mc:channel_value a owl:DatatypeProperty ; rdfs:label "value"@ru ; rdfs:domain mc:channel ; rdfs:range xsd:string .
+
+mc:media a owl:Class ; rdfs:label "Площадка"@ru ; rdfs:comment "hh, LinkedIn, карьерный сайт, Авито."@ru ; mc:layer "market" ; mc:kind "поток" .
+
+mc:media_name a owl:DatatypeProperty ; rdfs:label "name"@ru ; rdfs:domain mc:media ; rdfs:range xsd:string .
+
+mc:media_url a owl:DatatypeProperty ; rdfs:label "url"@ru ; rdfs:domain mc:media ; rdfs:range xsd:string .
+
+mc:campaign a owl:Class ; rdfs:label "Кампания"@ru ; rdfs:comment "Рекламная кампания по вакансии."@ru ; mc:layer "market" ; mc:kind "сущность" .
+
+mc:campaign_budget a owl:DatatypeProperty ; rdfs:label "budget"@ru ; rdfs:domain mc:campaign ; rdfs:range xsd:string .
+
+mc:campaign_from a owl:DatatypeProperty ; rdfs:label "from"@ru ; rdfs:domain mc:campaign ; rdfs:range xsd:string .
+
+mc:campaign_to a owl:DatatypeProperty ; rdfs:label "to"@ru ; rdfs:domain mc:campaign ; rdfs:range xsd:string .
+
+mc:cost a owl:Class ; rdfs:label "Стоимость привлечения"@ru ; rdfs:comment "Затраты на канал и за найм."@ru ; mc:layer "market" ; mc:kind "показатель" .
+
+mc:cost_amount a owl:DatatypeProperty ; rdfs:label "amount"@ru ; rdfs:domain mc:cost ; rdfs:range xsd:string .
+
+mc:cost_unit a owl:DatatypeProperty ; rdfs:label "unit"@ru ; rdfs:domain mc:cost ; rdfs:range xsd:string .
+
+mc:salarybench a owl:Class ; rdfs:label "Зарплатный бенчмарк"@ru ; rdfs:comment "Медиана и диапазон по роли."@ru ; mc:layer "market" ; mc:kind "показатель" .
+
+mc:salarybench_role a owl:DatatypeProperty ; rdfs:label "role"@ru ; rdfs:domain mc:salarybench ; rdfs:range xsd:string .
+
+mc:salarybench_median a owl:DatatypeProperty ; rdfs:label "median"@ru ; rdfs:domain mc:salarybench ; rdfs:range xsd:string .
+
+mc:competitor a owl:Class ; rdfs:label "Конкурент"@ru ; rdfs:comment "Работодатель-конкурент по роли."@ru ; mc:layer "market" ; mc:kind "сущность" .
+
+mc:competitor_name a owl:DatatypeProperty ; rdfs:label "name"@ru ; rdfs:domain mc:competitor ; rdfs:range xsd:string .
+
+mc:competitor_offerDiff a owl:DatatypeProperty ; rdfs:label "offerDiff"@ru ; rdfs:domain mc:competitor ; rdfs:range xsd:string .
+
+mc:brand a owl:Class ; rdfs:label "Бренд работодателя"@ru ; rdfs:comment "Показатели привлекательности."@ru ; mc:layer "market" ; mc:kind "показатель" .
+
+mc:brand_nps a owl:DatatypeProperty ; rdfs:label "nps"@ru ; rdfs:domain mc:brand ; rdfs:range xsd:string .
+
+mc:careersite a owl:Class ; rdfs:label "Карьерный сайт"@ru ; rdfs:comment "Собственный канал компании."@ru ; mc:layer "market" ; mc:kind "поток" .
+
+mc:careersite_visits a owl:DatatypeProperty ; rdfs:label "visits"@ru ; rdfs:domain mc:careersite ; rdfs:range xsd:string .
+
+mc:hh a owl:Class ; rdfs:label "hh.ru"@ru ; rdfs:comment "Основная площадка: 168 откликов → 6 наймов."@ru ; mc:layer "market" ; mc:kind "поток" .
+
+mc:hh_count a owl:DatatypeProperty ; rdfs:label "count"@ru ; rdfs:domain mc:hh ; rdfs:range xsd:string .
+
+mc:hh_hired a owl:DatatypeProperty ; rdfs:label "hired"@ru ; rdfs:domain mc:hh ; rdfs:range xsd:string .
+
+mc:metric a owl:Class ; rdfs:label "Метрика найма"@ru ; rdfs:comment "Базовая метрика: значение, единица, период."@ru ; mc:layer "analytics" ; mc:kind "показатель" .
+
+mc:metric_name a owl:DatatypeProperty ; rdfs:label "name"@ru ; rdfs:domain mc:metric ; rdfs:range xsd:string .
+
+mc:metric_value a owl:DatatypeProperty ; rdfs:label "value"@ru ; rdfs:domain mc:metric ; rdfs:range xsd:string .
+
+mc:metric_unit a owl:DatatypeProperty ; rdfs:label "unit"@ru ; rdfs:domain mc:metric ; rdfs:range xsd:string .
+
+mc:ttf a owl:Class ; rdfs:label "Time-to-hire"@ru ; rdfs:comment "Медиана до оффера: 34 дня (цель 30)."@ru ; mc:layer "analytics" ; mc:kind "показатель" .
+
+mc:ttf_value a owl:DatatypeProperty ; rdfs:label "value"@ru ; rdfs:domain mc:ttf ; rdfs:range xsd:string .
+
+mc:ttf_target a owl:DatatypeProperty ; rdfs:label "target"@ru ; rdfs:domain mc:ttf ; rdfs:range xsd:string .
+
+mc:costperhire a owl:Class ; rdfs:label "Стоимость найма"@ru ; rdfs:comment "Затраты на один найм: ~41 тыс ₽ по платным каналам."@ru ; mc:layer "analytics" ; mc:kind "показатель" .
+
+mc:costperhire_value a owl:DatatypeProperty ; rdfs:label "value"@ru ; rdfs:domain mc:costperhire ; rdfs:range xsd:string .
+
+mc:offerrate a owl:Class ; rdfs:label "Конверсия в оффер"@ru ; rdfs:comment "Отклик → оффер: 3,5% против цели 4%."@ru ; mc:layer "analytics" ; mc:kind "показатель" .
+
+mc:offerrate_value a owl:DatatypeProperty ; rdfs:label "value"@ru ; rdfs:domain mc:offerrate ; rdfs:range xsd:string .
+
+mc:offerrate_target a owl:DatatypeProperty ; rdfs:label "target"@ru ; rdfs:domain mc:offerrate ; rdfs:range xsd:string .
+
+mc:qualityhire a owl:Class ; rdfs:label "Качество найма"@ru ; rdfs:comment "Доля успешных испытательных сроков."@ru ; mc:layer "analytics" ; mc:kind "показатель" .
+
+mc:qualityhire_value a owl:DatatypeProperty ; rdfs:label "value"@ru ; rdfs:domain mc:qualityhire ; rdfs:range xsd:string .
+
+mc:risk a owl:Class ; rdfs:label "Риск"@ru ; rdfs:comment "Риск найма: вероятность × эффект (ISO 31000)."@ru ; mc:layer "analytics" ; mc:kind "причина" .
+
+mc:risk_level a owl:DatatypeProperty ; rdfs:label "level"@ru ; rdfs:domain mc:risk ; rdfs:range xsd:string .
+
+mc:risk_effect a owl:DatatypeProperty ; rdfs:label "effect"@ru ; rdfs:domain mc:risk ; rdfs:range xsd:string .
+
+mc:vacancyrisk a owl:Class ; rdfs:label "Риск вакансии"@ru ; rdfs:comment "Срыв срока закрытия вакансии."@ru ; mc:layer "analytics" ; mc:kind "показатель" .
+
+mc:vacancyrisk_vacancy a owl:DatatypeProperty ; rdfs:label "vacancy"@ru ; rdfs:domain mc:vacancyrisk ; rdfs:range xsd:string .
+
+mc:vacancyrisk_score a owl:DatatypeProperty ; rdfs:label "score"@ru ; rdfs:domain mc:vacancyrisk ; rdfs:range xsd:string .
+
+mc:plan a owl:Class ; rdfs:label "План найма"@ru ; rdfs:comment "Цель по закрытию вакансий и офферам."@ru ; mc:layer "analytics" ; mc:kind "документ" .
+
+mc:plan_hires a owl:DatatypeProperty ; rdfs:label "hires"@ru ; rdfs:domain mc:plan ; rdfs:range xsd:string .
+
+mc:plan_period a owl:DatatypeProperty ; rdfs:label "period"@ru ; rdfs:domain mc:plan ; rdfs:range xsd:string .
+
+mc:forecast a owl:Class ; rdfs:label "Прогноз найма"@ru ; rdfs:comment "Прогноз закрытия вакансий и потребности."@ru ; mc:layer "analytics" ; mc:kind "показатель" .
+
+mc:forecast_value a owl:DatatypeProperty ; rdfs:label "value"@ru ; rdfs:domain mc:forecast ; rdfs:range xsd:string .
+
+mc:alert a owl:Class ; rdfs:label "Оповещение"@ru ; rdfs:comment "Сигнал советника: просрочка SLA, риск отказа, вилка ниже рынка."@ru ; mc:layer "analytics" ; mc:kind "событие" .
+
+mc:alert_title a owl:DatatypeProperty ; rdfs:label "title"@ru ; rdfs:domain mc:alert ; rdfs:range xsd:string .
+
+mc:alert_tone a owl:DatatypeProperty ; rdfs:label "tone"@ru ; rdfs:domain mc:alert ; rdfs:range xsd:string .
+
+mc:report a owl:Class ; rdfs:label "Отчёт"@ru ; rdfs:comment "Сводка для HR-директора."@ru ; mc:layer "analytics" ; mc:kind "документ" .
+
+mc:report_period a owl:DatatypeProperty ; rdfs:label "period"@ru ; rdfs:domain mc:report ; rdfs:range xsd:string .
+
+mc:dashboard a owl:Class ; rdfs:label "Дашборд"@ru ; rdfs:comment "Пульт найма и виджеты."@ru ; mc:layer "analytics" ; mc:kind "документ" .
+
+mc:dashboard_owner a owl:DatatypeProperty ; rdfs:label "owner"@ru ; rdfs:domain mc:dashboard ; rdfs:range xsd:string .
+
+mc:event a owl:Class ; rdfs:label "Событие (факт)"@ru ; rdfs:comment "Запись журнала найма: что произошло, когда, по какому кандидату."@ru ; mc:layer "asu" ; mc:kind "событие" .
+
+mc:event_at a owl:DatatypeProperty ; rdfs:label "at"@ru ; rdfs:domain mc:event ; rdfs:range xsd:string .
+
+mc:event_kind a owl:DatatypeProperty ; rdfs:label "kind"@ru ; rdfs:domain mc:event ; rdfs:range xsd:string .
+
+mc:memoryrecord a owl:Class ; rdfs:label "Запись памяти"@ru ; rdfs:comment "Семантическая или эпизодическая запись с провенансом."@ru ; mc:layer "asu" ; mc:kind "сущность" .
+
+mc:memoryrecord_kind a owl:DatatypeProperty ; rdfs:label "kind"@ru ; rdfs:domain mc:memoryrecord ; rdfs:range xsd:string .
+
+mc:memoryrecord_topic a owl:DatatypeProperty ; rdfs:label "topic"@ru ; rdfs:domain mc:memoryrecord ; rdfs:range xsd:string .
+
+mc:memoryrecord_at a owl:DatatypeProperty ; rdfs:label "at"@ru ; rdfs:domain mc:memoryrecord ; rdfs:range xsd:string .
+
+mc:memoryrecord_src a owl:DatatypeProperty ; rdfs:label "src"@ru ; rdfs:domain mc:memoryrecord ; rdfs:range xsd:string .
+
+mc:provenance a owl:Class ; rdfs:label "Провенанс"@ru ; rdfs:comment "Происхождение факта (PROV-O): кто, откуда, когда."@ru ; mc:layer "asu" ; mc:kind "документ" .
+
+mc:provenance_src a owl:DatatypeProperty ; rdfs:label "src"@ru ; rdfs:domain mc:provenance ; rdfs:range xsd:string .
+
+mc:provenance_at a owl:DatatypeProperty ; rdfs:label "at"@ru ; rdfs:domain mc:provenance ; rdfs:range xsd:string .
+
+mc:provenance_by a owl:DatatypeProperty ; rdfs:label "by"@ru ; rdfs:domain mc:provenance ; rdfs:range xsd:string .
+
+mc:model a owl:Class ; rdfs:label "Модель / алгоритм"@ru ; rdfs:comment "Скоринг соответствия, прогноз срока закрытия."@ru ; mc:layer "asu" ; mc:kind "документ" .
+
+mc:model_name a owl:DatatypeProperty ; rdfs:label "name"@ru ; rdfs:domain mc:model ; rdfs:range xsd:string .
+
+mc:model_version a owl:DatatypeProperty ; rdfs:label "version"@ru ; rdfs:domain mc:model ; rdfs:range xsd:string .
+
+mc:agent a owl:Class ; rdfs:label "Агент"@ru ; rdfs:comment "ИИ-ассистент рекрутера: сводки, вопросы, риски."@ru ; mc:layer "asu" ; mc:kind "сущность" .
+
+mc:agent_name a owl:DatatypeProperty ; rdfs:label "name"@ru ; rdfs:domain mc:agent ; rdfs:range xsd:string .
+
+mc:lesson a owl:Class ; rdfs:label "Урок"@ru ; rdfs:comment "Извлечённый урок из инцидента найма."@ru ; mc:layer "asu" ; mc:kind "решение" .
+
+mc:lesson_text a owl:DatatypeProperty ; rdfs:label "text"@ru ; rdfs:domain mc:lesson ; rdfs:range xsd:string .
+
+mc:integration a owl:Class ; rdfs:label "Интеграция"@ru ; rdfs:comment "Обмен с hh, 1С, календарём, ERP."@ru ; mc:layer "asu" ; mc:kind "сущность" .
+
+mc:integration_system a owl:DatatypeProperty ; rdfs:label "system"@ru ; rdfs:domain mc:integration ; rdfs:range xsd:string .
+
+mc:integration_direction a owl:DatatypeProperty ; rdfs:label "direction"@ru ; rdfs:domain mc:integration ; rdfs:range xsd:string .
+
+mc:datasource a owl:Class ; rdfs:label "Источник данных"@ru ; rdfs:comment "hh, ATS, календарь, опросы."@ru ; mc:layer "asu" ; mc:kind "поток" .
+
+mc:datasource_name a owl:DatatypeProperty ; rdfs:label "name"@ru ; rdfs:domain mc:datasource ; rdfs:range xsd:string .
+
+mc:datasource_kind a owl:DatatypeProperty ; rdfs:label "kind"@ru ; rdfs:domain mc:datasource ; rdfs:range xsd:string .
+
+mc:rel_standard_policy_0 a owl:ObjectProperty ; rdfs:label "задаёт"@ru ; rdfs:domain mc:standard ; rdfs:range mc:policy ; mc:card "1..N" .
+
+mc:rel_policy_doc_1 a owl:ObjectProperty ; rdfs:label "оформляется как"@ru ; rdfs:domain mc:policy ; rdfs:range mc:doc ; mc:card "1..N" .
+
+mc:rel_doc_consent_2 a owl:ObjectProperty ; rdfs:label "включает"@ru ; rdfs:domain mc:doc ; rdfs:range mc:consent ; mc:card "0..N" .
+
+mc:rel_consent_candidate_3 a owl:ObjectProperty ; rdfs:label "даёт"@ru ; rdfs:domain mc:consent ; rdfs:range mc:candidate ; mc:card "N..1" .
+
+mc:rel_policy_sla_4 a owl:ObjectProperty ; rdfs:label "устанавливает"@ru ; rdfs:domain mc:policy ; rdfs:range mc:sla ; mc:card "1..N" .
+
+mc:rel_doc_memoryrecord_5 a owl:ObjectProperty ; rdfs:label "подтверждает"@ru ; rdfs:domain mc:doc ; rdfs:range mc:memoryrecord ; mc:card "1..N" .
+
+mc:rel_org_dept_6 a owl:ObjectProperty ; rdfs:label "состоит из"@ru ; rdfs:domain mc:org ; rdfs:range mc:dept ; mc:card "1..N" .
+
+mc:rel_org_team_7 a owl:ObjectProperty ; rdfs:label "имеет"@ru ; rdfs:domain mc:org ; rdfs:range mc:team ; mc:card "1..N" .
+
+mc:rel_org_market_8 a owl:ObjectProperty ; rdfs:label "работает на"@ru ; rdfs:domain mc:org ; rdfs:range mc:market ; mc:card "1..1" .
+
+mc:rel_org_plan_9 a owl:ObjectProperty ; rdfs:label "планирует"@ru ; rdfs:domain mc:org ; rdfs:range mc:plan ; mc:card "1..N" .
+
+mc:rel_dept_unit_10 a owl:ObjectProperty ; rdfs:label "делится на"@ru ; rdfs:domain mc:dept ; rdfs:range mc:unit ; mc:card "1..N" .
+
+mc:rel_dept_vacancy_11 a owl:ObjectProperty ; rdfs:label "заказывает"@ru ; rdfs:domain mc:dept ; rdfs:range mc:vacancy ; mc:card "0..N" .
+
+mc:rel_dept_hm_12 a owl:ObjectProperty ; rdfs:label "возглавляет"@ru ; rdfs:domain mc:dept ; rdfs:range mc:hm ; mc:card "1..1" .
+
+mc:rel_dept_budget_13 a owl:ObjectProperty ; rdfs:label "имеет"@ru ; rdfs:domain mc:dept ; rdfs:range mc:budget ; mc:card "1..1" .
+
+mc:rel_unit_role_14 a owl:ObjectProperty ; rdfs:label "включает"@ru ; rdfs:domain mc:unit ; rdfs:range mc:role ; mc:card "1..N" .
+
+mc:rel_role_grade_15 a owl:ObjectProperty ; rdfs:label "имеет"@ru ; rdfs:domain mc:role ; rdfs:range mc:grade ; mc:card "1..N" .
+
+mc:rel_role_jobprofile_16 a owl:ObjectProperty ; rdfs:label "описан в"@ru ; rdfs:domain mc:role ; rdfs:range mc:jobprofile ; mc:card "1..1" .
+
+mc:rel_role_skill_17 a owl:ObjectProperty ; rdfs:label "требует"@ru ; rdfs:domain mc:role ; rdfs:range mc:skill ; mc:card "1..N" .
+
+mc:rel_vacancy_role_18 a owl:ObjectProperty ; rdfs:label "роль"@ru ; rdfs:domain mc:vacancy ; rdfs:range mc:role ; mc:card "N..1" .
+
+mc:rel_vacancy_grade_19 a owl:ObjectProperty ; rdfs:label "грейд"@ru ; rdfs:domain mc:vacancy ; rdfs:range mc:grade ; mc:card "N..1" .
+
+mc:rel_vacancy_location_20 a owl:ObjectProperty ; rdfs:label "локация"@ru ; rdfs:domain mc:vacancy ; rdfs:range mc:location ; mc:card "N..1" .
+
+mc:rel_vacancy_hm_21 a owl:ObjectProperty ; rdfs:label "владелец"@ru ; rdfs:domain mc:vacancy ; rdfs:range mc:hm ; mc:card "N..1" .
+
+mc:rel_vacancy_recruiter_22 a owl:ObjectProperty ; rdfs:label "ведёт"@ru ; rdfs:domain mc:vacancy ; rdfs:range mc:recruiter ; mc:card "N..1" .
+
+mc:rel_vacancy_requisition_23 a owl:ObjectProperty ; rdfs:label "открыта по"@ru ; rdfs:domain mc:vacancy ; rdfs:range mc:requisition ; mc:card "1..1" .
+
+mc:rel_vacancy_jobprofile_24 a owl:ObjectProperty ; rdfs:label "требует"@ru ; rdfs:domain mc:vacancy ; rdfs:range mc:jobprofile ; mc:card "1..1" .
+
+mc:rel_vacancy_stage_25 a owl:ObjectProperty ; rdfs:label "проходит этапы"@ru ; rdfs:domain mc:vacancy ; rdfs:range mc:stage ; mc:card "1..N" .
+
+mc:rel_recruiter_vacancy_26 a owl:ObjectProperty ; rdfs:label "ведёт"@ru ; rdfs:domain mc:recruiter ; rdfs:range mc:vacancy ; mc:card "1..N" .
+
+mc:rel_recruiter_task_27 a owl:ObjectProperty ; rdfs:label "выполняет"@ru ; rdfs:domain mc:recruiter ; rdfs:range mc:task ; mc:card "0..N" .
+
+mc:rel_recruiter_interview_28 a owl:ObjectProperty ; rdfs:label "назначает"@ru ; rdfs:domain mc:recruiter ; rdfs:range mc:interview ; mc:card "0..N" .
+
+mc:rel_team_recruiter_29 a owl:ObjectProperty ; rdfs:label "состоит из"@ru ; rdfs:domain mc:team ; rdfs:range mc:recruiter ; mc:card "1..N" .
+
+mc:rel_team_workload_30 a owl:ObjectProperty ; rdfs:label "имеет"@ru ; rdfs:domain mc:team ; rdfs:range mc:workload ; mc:card "1..1" .
+
+mc:rel_hm_interview_31 a owl:ObjectProperty ; rdfs:label "участвует в"@ru ; rdfs:domain mc:hm ; rdfs:range mc:interview ; mc:card "0..N" .
+
+mc:rel_hm_decision_32 a owl:ObjectProperty ; rdfs:label "принимает"@ru ; rdfs:domain mc:hm ; rdfs:range mc:decision ; mc:card "0..N" .
+
+mc:rel_employee_hm_33 a owl:ObjectProperty ; rdfs:label "может быть"@ru ; rdfs:domain mc:employee ; rdfs:range mc:hm ; mc:card "0..N" .
+
+mc:rel_candidate_resume_34 a owl:ObjectProperty ; rdfs:label "имеет"@ru ; rdfs:domain mc:candidate ; rdfs:range mc:resume ; mc:card "1..N" .
+
+mc:rel_candidate_profile_35 a owl:ObjectProperty ; rdfs:label "описан в"@ru ; rdfs:domain mc:candidate ; rdfs:range mc:profile ; mc:card "1..1" .
+
+mc:rel_candidate_skill_36 a owl:ObjectProperty ; rdfs:label "имеет"@ru ; rdfs:domain mc:candidate ; rdfs:range mc:skill ; mc:card "0..N" .
+
+mc:rel_candidate_competency_37 a owl:ObjectProperty ; rdfs:label "обладает"@ru ; rdfs:domain mc:candidate ; rdfs:range mc:competency ; mc:card "0..N" .
+
+mc:rel_candidate_education_38 a owl:ObjectProperty ; rdfs:label "получил"@ru ; rdfs:domain mc:candidate ; rdfs:range mc:education ; mc:card "0..N" .
+
+mc:rel_candidate_experience_39 a owl:ObjectProperty ; rdfs:label "имеет"@ru ; rdfs:domain mc:candidate ; rdfs:range mc:experience ; mc:card "0..N" .
+
+mc:rel_candidate_language_40 a owl:ObjectProperty ; rdfs:label "знает"@ru ; rdfs:domain mc:candidate ; rdfs:range mc:language ; mc:card "0..N" .
+
+mc:rel_candidate_certificate_41 a owl:ObjectProperty ; rdfs:label "имеет"@ru ; rdfs:domain mc:candidate ; rdfs:range mc:certificate ; mc:card "0..N" .
+
+mc:rel_candidate_source_42 a owl:ObjectProperty ; rdfs:label "пришёл из"@ru ; rdfs:domain mc:candidate ; rdfs:range mc:source ; mc:card "N..1" .
+
+mc:rel_candidate_scoring_43 a owl:ObjectProperty ; rdfs:label "оценён"@ru ; rdfs:domain mc:candidate ; rdfs:range mc:scoring ; mc:card "1..1" .
+
+mc:rel_candidate_application_44 a owl:ObjectProperty ; rdfs:label "подаёт"@ru ; rdfs:domain mc:candidate ; rdfs:range mc:application ; mc:card "1..N" .
+
+mc:rel_candidate_pool_45 a owl:ObjectProperty ; rdfs:label "в резерве"@ru ; rdfs:domain mc:candidate ; rdfs:range mc:pool ; mc:card "0..1" .
+
+mc:rel_profile_candidate_46 a owl:ObjectProperty ; rdfs:label "принадлежит"@ru ; rdfs:domain mc:profile ; rdfs:range mc:candidate ; mc:card "N..1" .
+
+mc:rel_resume_doc_47 a owl:ObjectProperty ; rdfs:label "является"@ru ; rdfs:domain mc:resume ; rdfs:range mc:doc ; mc:card "N..1" .
+
+mc:rel_scoring_model_48 a owl:ObjectProperty ; rdfs:label "использует"@ru ; rdfs:domain mc:scoring ; rdfs:range mc:model ; mc:card "N..1" .
+
+mc:rel_scoring_skill_49 a owl:ObjectProperty ; rdfs:label "учитывает"@ru ; rdfs:domain mc:scoring ; rdfs:range mc:skill ; mc:card "1..N" .
+
+mc:rel_source_channel_50 a owl:ObjectProperty ; rdfs:label "вид"@ru ; rdfs:domain mc:source ; rdfs:range mc:channel ; mc:card "1..1" .
+
+mc:rel_source_referral_51 a owl:ObjectProperty ; rdfs:label "вид"@ru ; rdfs:domain mc:source ; rdfs:range mc:referral ; mc:card "0..1" .
+
+mc:rel_source_agency_52 a owl:ObjectProperty ; rdfs:label "вид"@ru ; rdfs:domain mc:source ; rdfs:range mc:agency ; mc:card "0..1" .
+
+mc:rel_source_cost_53 a owl:ObjectProperty ; rdfs:label "имеет"@ru ; rdfs:domain mc:source ; rdfs:range mc:cost ; mc:card "1..1" .
+
+mc:rel_referral_employee_54 a owl:ObjectProperty ; rdfs:label "рекомендует"@ru ; rdfs:domain mc:referral ; rdfs:range mc:employee ; mc:card "N..1" .
+
+mc:rel_agency_cost_55 a owl:ObjectProperty ; rdfs:label "стоит"@ru ; rdfs:domain mc:agency ; rdfs:range mc:cost ; mc:card "1..1" .
+
+mc:rel_pool_candidate_56 a owl:ObjectProperty ; rdfs:label "хранит"@ru ; rdfs:domain mc:pool ; rdfs:range mc:candidate ; mc:card "0..N" .
+
+mc:rel_pool_vacancy_57 a owl:ObjectProperty ; rdfs:label "подходит к"@ru ; rdfs:domain mc:pool ; rdfs:range mc:vacancy ; mc:card "0..N" .
+
+mc:rel_funnel_stage_58 a owl:ObjectProperty ; rdfs:label "состоит из"@ru ; rdfs:domain mc:funnel ; rdfs:range mc:stage ; mc:card "1..N" .
+
+mc:rel_stage_transition_59 a owl:ObjectProperty ; rdfs:label "имеет"@ru ; rdfs:domain mc:stage ; rdfs:range mc:transition ; mc:card "1..N" .
+
+mc:rel_application_vacancy_60 a owl:ObjectProperty ; rdfs:label "на"@ru ; rdfs:domain mc:application ; rdfs:range mc:vacancy ; mc:card "N..1" .
+
+mc:rel_application_candidate_61 a owl:ObjectProperty ; rdfs:label "от"@ru ; rdfs:domain mc:application ; rdfs:range mc:candidate ; mc:card "N..1" .
+
+mc:rel_application_stage_62 a owl:ObjectProperty ; rdfs:label "находится на"@ru ; rdfs:domain mc:application ; rdfs:range mc:stage ; mc:card "N..1" .
+
+mc:rel_application_source_63 a owl:ObjectProperty ; rdfs:label "источник"@ru ; rdfs:domain mc:application ; rdfs:range mc:source ; mc:card "N..1" .
+
+mc:rel_transition_stage_64 a owl:ObjectProperty ; rdfs:label "меняет"@ru ; rdfs:domain mc:transition ; rdfs:range mc:stage ; mc:card "N..1" .
+
+mc:rel_transition_candidate_65 a owl:ObjectProperty ; rdfs:label "касается"@ru ; rdfs:domain mc:transition ; rdfs:range mc:candidate ; mc:card "N..1" .
+
+mc:rel_sla_stage_66 a owl:ObjectProperty ; rdfs:label "ограничивает"@ru ; rdfs:domain mc:sla ; rdfs:range mc:stage ; mc:card "1..N" .
+
+mc:rel_sla_task_67 a owl:ObjectProperty ; rdfs:label "порождает"@ru ; rdfs:domain mc:sla ; rdfs:range mc:task ; mc:card "0..N" .
+
+mc:rel_task_candidate_68 a owl:ObjectProperty ; rdfs:label "по"@ru ; rdfs:domain mc:task ; rdfs:range mc:candidate ; mc:card "N..1" .
+
+mc:rel_task_reminder_69 a owl:ObjectProperty ; rdfs:label "имеет"@ru ; rdfs:domain mc:task ; rdfs:range mc:reminder ; mc:card "0..N" .
+
+mc:rel_screening_candidate_70 a owl:ObjectProperty ; rdfs:label "проводится с"@ru ; rdfs:domain mc:screening ; rdfs:range mc:candidate ; mc:card "N..1" .
+
+mc:rel_screening_vacancy_71 a owl:ObjectProperty ; rdfs:label "по"@ru ; rdfs:domain mc:screening ; rdfs:range mc:vacancy ; mc:card "N..1" .
+
+mc:rel_screening_stage_72 a owl:ObjectProperty ; rdfs:label "этап"@ru ; rdfs:domain mc:screening ; rdfs:range mc:stage ; mc:card "N..1" .
+
+mc:rel_screening_feedback_73 a owl:ObjectProperty ; rdfs:label "даёт"@ru ; rdfs:domain mc:screening ; rdfs:range mc:feedback ; mc:card "0..1" .
+
+mc:rel_rejection_candidate_74 a owl:ObjectProperty ; rdfs:label "кандидату"@ru ; rdfs:domain mc:rejection ; rdfs:range mc:candidate ; mc:card "N..1" .
+
+mc:rel_rejection_reason_75 a owl:ObjectProperty ; rdfs:label "причина"@ru ; rdfs:domain mc:rejection ; rdfs:range mc:reason ; mc:card "N..1" .
+
+mc:rel_rejection_vacancy_76 a owl:ObjectProperty ; rdfs:label "по"@ru ; rdfs:domain mc:rejection ; rdfs:range mc:vacancy ; mc:card "N..1" .
+
+mc:rel_application_rejection_77 a owl:ObjectProperty ; rdfs:label "завершается"@ru ; rdfs:domain mc:application ; rdfs:range mc:rejection ; mc:card "0..1" .
+
+mc:rel_withdraw_candidate_78 a owl:ObjectProperty ; rdfs:label "от"@ru ; rdfs:domain mc:withdraw ; rdfs:range mc:candidate ; mc:card "N..1" .
+
+mc:rel_withdraw_vacancy_79 a owl:ObjectProperty ; rdfs:label "по"@ru ; rdfs:domain mc:withdraw ; rdfs:range mc:vacancy ; mc:card "N..1" .
+
+mc:rel_duplicate_candidate_80 a owl:ObjectProperty ; rdfs:label "склеивает"@ru ; rdfs:domain mc:duplicate ; rdfs:range mc:candidate ; mc:card "N..2" .
+
+mc:rel_reason_rejection_81 a owl:ObjectProperty ; rdfs:label "объясняет"@ru ; rdfs:domain mc:reason ; rdfs:range mc:rejection ; mc:card "1..N" .
+
+mc:rel_interview_candidate_82 a owl:ObjectProperty ; rdfs:label "с"@ru ; rdfs:domain mc:interview ; rdfs:range mc:candidate ; mc:card "N..1" .
+
+mc:rel_interview_vacancy_83 a owl:ObjectProperty ; rdfs:label "по"@ru ; rdfs:domain mc:interview ; rdfs:range mc:vacancy ; mc:card "N..1" .
+
+mc:rel_interview_interviewer_84 a owl:ObjectProperty ; rdfs:label "проводит"@ru ; rdfs:domain mc:interview ; rdfs:range mc:interviewer ; mc:card "N..1" .
+
+mc:rel_interview_feedback_85 a owl:ObjectProperty ; rdfs:label "имеет"@ru ; rdfs:domain mc:interview ; rdfs:range mc:feedback ; mc:card "0..1" .
+
+mc:rel_interview_scorecard_86 a owl:ObjectProperty ; rdfs:label "оценивается по"@ru ; rdfs:domain mc:interview ; rdfs:range mc:scorecard ; mc:card "N..1" .
+
+mc:rel_interviewplan_interview_87 a owl:ObjectProperty ; rdfs:label "описывает"@ru ; rdfs:domain mc:interviewplan ; rdfs:range mc:interview ; mc:card "N..1" .
+
+mc:rel_interviewplan_question_88 a owl:ObjectProperty ; rdfs:label "включает"@ru ; rdfs:domain mc:interviewplan ; rdfs:range mc:question ; mc:card "1..N" .
+
+mc:rel_question_competency_89 a owl:ObjectProperty ; rdfs:label "проверяет"@ru ; rdfs:domain mc:question ; rdfs:range mc:competency ; mc:card "N..1" .
+
+mc:rel_panel_interviewer_90 a owl:ObjectProperty ; rdfs:label "состоит из"@ru ; rdfs:domain mc:panel ; rdfs:range mc:interviewer ; mc:card "1..N" .
+
+mc:rel_panel_interview_91 a owl:ObjectProperty ; rdfs:label "проводит"@ru ; rdfs:domain mc:panel ; rdfs:range mc:interview ; mc:card "0..N" .
+
+mc:rel_assessment_candidate_92 a owl:ObjectProperty ; rdfs:label "оценивает"@ru ; rdfs:domain mc:assessment ; rdfs:range mc:candidate ; mc:card "N..1" .
+
+mc:rel_test_candidate_93 a owl:ObjectProperty ; rdfs:label "выполняет"@ru ; rdfs:domain mc:test ; rdfs:range mc:candidate ; mc:card "N..1" .
+
+mc:rel_test_vacancy_94 a owl:ObjectProperty ; rdfs:label "по"@ru ; rdfs:domain mc:test ; rdfs:range mc:vacancy ; mc:card "N..1" .
+
+mc:rel_checklist_interview_95 a owl:ObjectProperty ; rdfs:label "сопровождает"@ru ; rdfs:domain mc:checklist ; rdfs:range mc:interview ; mc:card "N..1" .
+
+mc:rel_decision_candidate_96 a owl:ObjectProperty ; rdfs:label "о"@ru ; rdfs:domain mc:decision ; rdfs:range mc:candidate ; mc:card "N..1" .
+
+mc:rel_decision_interview_97 a owl:ObjectProperty ; rdfs:label "на основе"@ru ; rdfs:domain mc:decision ; rdfs:range mc:interview ; mc:card "0..N" .
+
+mc:rel_decision_hm_98 a owl:ObjectProperty ; rdfs:label "принимает"@ru ; rdfs:domain mc:decision ; rdfs:range mc:hm ; mc:card "N..1" .
+
+mc:rel_committee_decision_99 a owl:ObjectProperty ; rdfs:label "утверждает"@ru ; rdfs:domain mc:committee ; rdfs:range mc:decision ; mc:card "1..N" .
+
+mc:rel_scorecard_competency_100 a owl:ObjectProperty ; rdfs:label "оценивает"@ru ; rdfs:domain mc:scorecard ; rdfs:range mc:competency ; mc:card "1..N" .
+
+mc:rel_offer_candidate_101 a owl:ObjectProperty ; rdfs:label "кандидату"@ru ; rdfs:domain mc:offer ; rdfs:range mc:candidate ; mc:card "N..1" .
+
+mc:rel_offer_vacancy_102 a owl:ObjectProperty ; rdfs:label "по"@ru ; rdfs:domain mc:offer ; rdfs:range mc:vacancy ; mc:card "N..1" .
+
+mc:rel_offer_terms_103 a owl:ObjectProperty ; rdfs:label "содержит"@ru ; rdfs:domain mc:offer ; rdfs:range mc:terms ; mc:card "1..1" .
+
+mc:rel_terms_salary_104 a owl:ObjectProperty ; rdfs:label "включает"@ru ; rdfs:domain mc:terms ; rdfs:range mc:salary ; mc:card "1..1" .
+
+mc:rel_terms_bonus_105 a owl:ObjectProperty ; rdfs:label "включает"@ru ; rdfs:domain mc:terms ; rdfs:range mc:bonus ; mc:card "0..1" .
+
+mc:rel_offer_approval_106 a owl:ObjectProperty ; rdfs:label "проходит"@ru ; rdfs:domain mc:offer ; rdfs:range mc:approval ; mc:card "1..1" .
+
+mc:rel_approval_approver_107 a owl:ObjectProperty ; rdfs:label "утверждает"@ru ; rdfs:domain mc:approval ; rdfs:range mc:approver ; mc:card "1..N" .
+
+mc:rel_approval_committee_108 a owl:ObjectProperty ; rdfs:label "при превышении вилки"@ru ; rdfs:domain mc:approval ; rdfs:range mc:committee ; mc:card "0..1" .
+
+mc:rel_offer_negotiation_109 a owl:ObjectProperty ; rdfs:label "сопровождается"@ru ; rdfs:domain mc:offer ; rdfs:range mc:negotiation ; mc:card "0..1" .
+
+mc:rel_negotiation_counteroffer_110 a owl:ObjectProperty ; rdfs:label "включает"@ru ; rdfs:domain mc:negotiation ; rdfs:range mc:counteroffer ; mc:card "0..1" .
+
+mc:rel_offer_acceptance_111 a owl:ObjectProperty ; rdfs:label "завершается"@ru ; rdfs:domain mc:offer ; rdfs:range mc:acceptance ; mc:card "0..1" .
+
+mc:rel_offer_decline_112 a owl:ObjectProperty ; rdfs:label "завершается"@ru ; rdfs:domain mc:offer ; rdfs:range mc:decline ; mc:card "0..1" .
+
+mc:rel_acceptance_hire_113 a owl:ObjectProperty ; rdfs:label "приводит к"@ru ; rdfs:domain mc:acceptance ; rdfs:range mc:hire ; mc:card "1..1" .
+
+mc:rel_hire_employee_114 a owl:ObjectProperty ; rdfs:label "создаёт"@ru ; rdfs:domain mc:hire ; rdfs:range mc:employee ; mc:card "1..1" .
+
+mc:rel_hire_onboarding_115 a owl:ObjectProperty ; rdfs:label "запускает"@ru ; rdfs:domain mc:hire ; rdfs:range mc:onboarding ; mc:card "1..1" .
+
+mc:rel_onboarding_mentor_116 a owl:ObjectProperty ; rdfs:label "назначает"@ru ; rdfs:domain mc:onboarding ; rdfs:range mc:mentor ; mc:card "1..1" .
+
+mc:rel_onboarding_probation_117 a owl:ObjectProperty ; rdfs:label "включает"@ru ; rdfs:domain mc:onboarding ; rdfs:range mc:probation ; mc:card "1..1" .
+
+mc:rel_employee_offer_118 a owl:ObjectProperty ; rdfs:label "пришёл по"@ru ; rdfs:domain mc:employee ; rdfs:range mc:offer ; mc:card "1..1" .
+
+mc:rel_committee_approver_119 a owl:ObjectProperty ; rdfs:label "состоит из"@ru ; rdfs:domain mc:committee ; rdfs:range mc:approver ; mc:card "1..N" .
+
+mc:rel_salary_salarybench_120 a owl:ObjectProperty ; rdfs:label "сравнивается с"@ru ; rdfs:domain mc:salary ; rdfs:range mc:salarybench ; mc:card "1..1" .
+
+mc:rel_market_channel_121 a owl:ObjectProperty ; rdfs:label "состоит из"@ru ; rdfs:domain mc:market ; rdfs:range mc:channel ; mc:card "1..N" .
+
+mc:rel_channel_source_122 a owl:ObjectProperty ; rdfs:label "даёт"@ru ; rdfs:domain mc:channel ; rdfs:range mc:source ; mc:card "0..N" .
+
+mc:rel_channel_media_123 a owl:ObjectProperty ; rdfs:label "размещён на"@ru ; rdfs:domain mc:channel ; rdfs:range mc:media ; mc:card "0..N" .
+
+mc:rel_channel_campaign_124 a owl:ObjectProperty ; rdfs:label "продвигает"@ru ; rdfs:domain mc:channel ; rdfs:range mc:campaign ; mc:card "0..N" .
+
+mc:rel_campaign_vacancy_125 a owl:ObjectProperty ; rdfs:label "по"@ru ; rdfs:domain mc:campaign ; rdfs:range mc:vacancy ; mc:card "0..N" .
+
+mc:rel_campaign_cost_126 a owl:ObjectProperty ; rdfs:label "стоит"@ru ; rdfs:domain mc:campaign ; rdfs:range mc:cost ; mc:card "1..1" .
+
+mc:rel_media_careersite_127 a owl:ObjectProperty ; rdfs:label "вид"@ru ; rdfs:domain mc:media ; rdfs:range mc:careersite ; mc:card "0..1" .
+
+mc:rel_media_hh_128 a owl:ObjectProperty ; rdfs:label "вид"@ru ; rdfs:domain mc:media ; rdfs:range mc:hh ; mc:card "0..1" .
+
+mc:rel_salarybench_role_129 a owl:ObjectProperty ; rdfs:label "по роли"@ru ; rdfs:domain mc:salarybench ; rdfs:range mc:role ; mc:card "N..1" .
+
+mc:rel_salarybench_market_130 a owl:ObjectProperty ; rdfs:label "часть"@ru ; rdfs:domain mc:salarybench ; rdfs:range mc:market ; mc:card "N..1" .
+
+mc:rel_competitor_salarybench_131 a owl:ObjectProperty ; rdfs:label "ориентируется на"@ru ; rdfs:domain mc:competitor ; rdfs:range mc:salarybench ; mc:card "0..N" .
+
+mc:rel_competitor_vacancy_132 a owl:ObjectProperty ; rdfs:label "конкурирует за"@ru ; rdfs:domain mc:competitor ; rdfs:range mc:vacancy ; mc:card "0..N" .
+
+mc:rel_brand_market_133 a owl:ObjectProperty ; rdfs:label "характеризует"@ru ; rdfs:domain mc:brand ; rdfs:range mc:market ; mc:card "1..1" .
+
+mc:rel_channel_cost_134 a owl:ObjectProperty ; rdfs:label "имеет"@ru ; rdfs:domain mc:channel ; rdfs:range mc:cost ; mc:card "1..1" .
+
+mc:rel_source_channel_135 a owl:ObjectProperty ; rdfs:label "вид"@ru ; rdfs:domain mc:source ; rdfs:range mc:channel ; mc:card "1..1" .
+
+mc:rel_metric_funnel_136 a owl:ObjectProperty ; rdfs:label "измеряет"@ru ; rdfs:domain mc:metric ; rdfs:range mc:funnel ; mc:card "0..N" .
+
+mc:rel_metric_vacancy_137 a owl:ObjectProperty ; rdfs:label "измеряет"@ru ; rdfs:domain mc:metric ; rdfs:range mc:vacancy ; mc:card "0..N" .
+
+mc:rel_ttf_metric_138 a owl:ObjectProperty ; rdfs:label "вид"@ru ; rdfs:domain mc:ttf ; rdfs:range mc:metric ; mc:card "1..1" .
+
+mc:rel_costperhire_metric_139 a owl:ObjectProperty ; rdfs:label "вид"@ru ; rdfs:domain mc:costperhire ; rdfs:range mc:metric ; mc:card "1..1" .
+
+mc:rel_offerrate_metric_140 a owl:ObjectProperty ; rdfs:label "вид"@ru ; rdfs:domain mc:offerrate ; rdfs:range mc:metric ; mc:card "1..1" .
+
+mc:rel_qualityhire_metric_141 a owl:ObjectProperty ; rdfs:label "вид"@ru ; rdfs:domain mc:qualityhire ; rdfs:range mc:metric ; mc:card "1..1" .
+
+mc:rel_vacancyrisk_vacancy_142 a owl:ObjectProperty ; rdfs:label "касается"@ru ; rdfs:domain mc:vacancyrisk ; rdfs:range mc:vacancy ; mc:card "N..1" .
+
+mc:rel_vacancyrisk_risk_143 a owl:ObjectProperty ; rdfs:label "оценивает"@ru ; rdfs:domain mc:vacancyrisk ; rdfs:range mc:risk ; mc:card "N..1" .
+
+mc:rel_risk_alert_144 a owl:ObjectProperty ; rdfs:label "порождает"@ru ; rdfs:domain mc:risk ; rdfs:range mc:alert ; mc:card "0..N" .
+
+mc:rel_alert_recruiter_145 a owl:ObjectProperty ; rdfs:label "адресовано"@ru ; rdfs:domain mc:alert ; rdfs:range mc:recruiter ; mc:card "0..N" .
+
+mc:rel_plan_vacancy_146 a owl:ObjectProperty ; rdfs:label "охватывает"@ru ; rdfs:domain mc:plan ; rdfs:range mc:vacancy ; mc:card "0..N" .
+
+mc:rel_plan_metric_147 a owl:ObjectProperty ; rdfs:label "цель"@ru ; rdfs:domain mc:plan ; rdfs:range mc:metric ; mc:card "1..N" .
+
+mc:rel_forecast_vacancy_148 a owl:ObjectProperty ; rdfs:label "прогноз"@ru ; rdfs:domain mc:forecast ; rdfs:range mc:vacancy ; mc:card "0..N" .
+
+mc:rel_report_metric_149 a owl:ObjectProperty ; rdfs:label "агрегирует"@ru ; rdfs:domain mc:report ; rdfs:range mc:metric ; mc:card "1..N" .
+
+mc:rel_report_dashboard_150 a owl:ObjectProperty ; rdfs:label "показывается на"@ru ; rdfs:domain mc:report ; rdfs:range mc:dashboard ; mc:card "1..1" .
+
+mc:rel_dashboard_hm_151 a owl:ObjectProperty ; rdfs:label "для"@ru ; rdfs:domain mc:dashboard ; rdfs:range mc:hm ; mc:card "1..1" .
+
+mc:rel_ttf_sla_152 a owl:ObjectProperty ; rdfs:label "зависит от"@ru ; rdfs:domain mc:ttf ; rdfs:range mc:sla ; mc:card "0..N" .
+
+mc:rel_qualityhire_probation_153 a owl:ObjectProperty ; rdfs:label "измеряет"@ru ; rdfs:domain mc:qualityhire ; rdfs:range mc:probation ; mc:card "N..1" .
+
+mc:rel_risk_market_154 a owl:ObjectProperty ; rdfs:label "учитывает"@ru ; rdfs:domain mc:risk ; rdfs:range mc:market ; mc:card "0..1" .
+
+mc:rel_event_candidate_155 a owl:ObjectProperty ; rdfs:label "о"@ru ; rdfs:domain mc:event ; rdfs:range mc:candidate ; mc:card "0..N" .
+
+mc:rel_event_vacancy_156 a owl:ObjectProperty ; rdfs:label "о"@ru ; rdfs:domain mc:event ; rdfs:range mc:vacancy ; mc:card "0..N" .
+
+mc:rel_event_provenance_157 a owl:ObjectProperty ; rdfs:label "имеет"@ru ; rdfs:domain mc:event ; rdfs:range mc:provenance ; mc:card "1..1" .
+
+mc:rel_memoryrecord_event_158 a owl:ObjectProperty ; rdfs:label "описывает"@ru ; rdfs:domain mc:memoryrecord ; rdfs:range mc:event ; mc:card "0..1" .
+
+mc:rel_memoryrecord_provenance_159 a owl:ObjectProperty ; rdfs:label "имеет"@ru ; rdfs:domain mc:memoryrecord ; rdfs:range mc:provenance ; mc:card "1..1" .
+
+mc:rel_memoryrecord_standard_160 a owl:ObjectProperty ; rdfs:label "опирается на"@ru ; rdfs:domain mc:memoryrecord ; rdfs:range mc:standard ; mc:card "0..N" .
+
+mc:rel_memoryrecord_decision_161 a owl:ObjectProperty ; rdfs:label "фиксирует"@ru ; rdfs:domain mc:memoryrecord ; rdfs:range mc:decision ; mc:card "0..N" .
+
+mc:rel_memoryrecord_lesson_162 a owl:ObjectProperty ; rdfs:label "содержит"@ru ; rdfs:domain mc:memoryrecord ; rdfs:range mc:lesson ; mc:card "0..N" .
+
+mc:rel_agent_memoryrecord_163 a owl:ObjectProperty ; rdfs:label "читает"@ru ; rdfs:domain mc:agent ; rdfs:range mc:memoryrecord ; mc:card "0..N" .
+
+mc:rel_agent_alert_164 a owl:ObjectProperty ; rdfs:label "выдаёт"@ru ; rdfs:domain mc:agent ; rdfs:range mc:alert ; mc:card "0..N" .
+
+mc:rel_agent_report_165 a owl:ObjectProperty ; rdfs:label "собирает"@ru ; rdfs:domain mc:agent ; rdfs:range mc:report ; mc:card "0..N" .
+
+mc:rel_model_scoring_166 a owl:ObjectProperty ; rdfs:label "лежит в основе"@ru ; rdfs:domain mc:model ; rdfs:range mc:scoring ; mc:card "1..N" .
+
+mc:rel_integration_datasource_167 a owl:ObjectProperty ; rdfs:label "подключает"@ru ; rdfs:domain mc:integration ; rdfs:range mc:datasource ; mc:card "N..1" .
+
+mc:rel_datasource_event_168 a owl:ObjectProperty ; rdfs:label "поставляет"@ru ; rdfs:domain mc:datasource ; rdfs:range mc:event ; mc:card "1..N" .
+
+mc:rel_decision_lesson_169 a owl:ObjectProperty ; rdfs:label "формирует"@ru ; rdfs:domain mc:decision ; rdfs:range mc:lesson ; mc:card "0..N" .
+
+mc:rel_policy_memoryrecord_170 a owl:ObjectProperty ; rdfs:label "подтверждается"@ru ; rdfs:domain mc:policy ; rdfs:range mc:memoryrecord ; mc:card "0..N" .

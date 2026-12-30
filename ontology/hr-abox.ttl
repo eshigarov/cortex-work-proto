@@ -1,0 +1,122 @@
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+@prefix mc: <https://cortex-work.example/hr#> .
+@prefix abox: <https://cortex-work.example/hr/abox#> .
+@prefix : <https://cortex-work.example/hr#> .
+
+
+# ABox: экземпляры найма из демо-данных
+
+abox:vac_V_101 a mc:vacancy ; mc:title "Инженер по надёжности" ; mc:dept "ТОиР" ; mc:grade "специалист" ; mc:priority "высокий" ; mc:daysOpen 54 ; mc:target 2 ; mc:found 1 ; mc:city "Пермь" ; mc:salary "180–220 тыс." .
+
+abox:vac_V_102 a mc:vacancy ; mc:title "Мастер участка пиролиза" ; mc:dept "Производство" ; mc:grade "руководитель" ; mc:priority "высокий" ; mc:daysOpen 71 ; mc:target 1 ; mc:found 0 ; mc:city "Пермь" ; mc:salary "220–260 тыс." .
+
+abox:vac_V_103 a mc:vacancy ; mc:title "Аналитик данных" ; mc:dept "Цифровизация" ; mc:grade "специалист" ; mc:priority "средний" ; mc:daysOpen 32 ; mc:target 1 ; mc:found 1 ; mc:city "удалённо" ; mc:salary "160–200 тыс." .
+
+abox:vac_V_104 a mc:vacancy ; mc:title "Специалист по закупкам" ; mc:dept "Закупки" ; mc:grade "специалист" ; mc:priority "средний" ; mc:daysOpen 28 ; mc:target 2 ; mc:found 1 ; mc:city "Пермь" ; mc:salary "120–150 тыс." .
+
+abox:vac_V_105 a mc:vacancy ; mc:title "Юрист по договорам" ; mc:dept "Юриспруденция" ; mc:grade "специалист" ; mc:priority "низкий" ; mc:daysOpen 19 ; mc:target 1 ; mc:found 0 ; mc:city "Пермь" ; mc:salary "140–170 тыс." .
+
+abox:vac_V_106 a mc:vacancy ; mc:title "Оператор установки" ; mc:dept "Производство" ; mc:grade "рабочий" ; mc:priority "высокий" ; mc:daysOpen 44 ; mc:target 6 ; mc:found 3 ; mc:city "Пермь" ; mc:salary "85–110 тыс." .
+
+abox:vac_V_107 a mc:vacancy ; mc:title "Слесарь КИПиА" ; mc:dept "КИПиА" ; mc:grade "рабочий" ; mc:priority "средний" ; mc:daysOpen 37 ; mc:target 3 ; mc:found 2 ; mc:city "Пермь" ; mc:salary "90–120 тыс." .
+
+abox:vac_V_108 a mc:vacancy ; mc:title "Руководитель проектов" ; mc:dept "Развитие" ; mc:grade "руководитель" ; mc:priority "низкий" ; mc:daysOpen 12 ; mc:target 1 ; mc:found 0 ; mc:city "Москва" ; mc:salary "250–320 тыс." .
+
+abox:vac_V_109 a mc:vacancy ; mc:title "Экономист" ; mc:dept "Экономика" ; mc:grade "специалист" ; mc:priority "средний" ; mc:daysOpen 25 ; mc:target 1 ; mc:found 0 ; mc:city "Пермь" ; mc:salary "130–160 тыс." .
+
+abox:vac_V_110 a mc:vacancy ; mc:title "HR-партнёр" ; mc:dept "Персонал" ; mc:grade "специалист" ; mc:priority "низкий" ; mc:daysOpen 8 ; mc:target 1 ; mc:found 0 ; mc:city "Пермь" ; mc:salary "140–180 тыс." .
+
+abox:cand_C_400 a mc:candidate ; mc:name "А. Иванов" ; mc:role "Аналитик данных" ; mc:stage "оффер" ; mc:daysInStage 14 ; mc:score 88 ; mc:source "карьерный сайт" ; mc:salary "200 тыс." ; mc:city "Пермь" ; mc:risk "низкий" ; mc:note "контроффер от текущего работодателя" ; mc:vacancy abox:vac_V_103 .
+
+abox:cand_C_401 a mc:candidate ; mc:name "М. Петрова" ; mc:role "Экономист" ; mc:stage "отклик" ; mc:daysInStage 1 ; mc:score 48 ; mc:source "карьерный сайт" ; mc:salary "220 тыс." ; mc:city "Москва" ; mc:risk "высокий" ; mc:note "нет опыта в нефтехимии" ; mc:vacancy abox:vac_V_109 .
+
+abox:cand_C_402 a mc:candidate ; mc:name "С. Кузнецов" ; mc:role "Специалист по закупкам" ; mc:stage "интервью" ; mc:daysInStage 14 ; mc:score 95 ; mc:source "агентство" ; mc:salary "220 тыс." ; mc:city "Москва" ; mc:risk "высокий" ; mc:note "контроффер от текущего работодателя" ; mc:vacancy abox:vac_V_104 .
+
+abox:cand_C_403 a mc:candidate ; mc:name "Е. Соколова" ; mc:role "Руководитель проектов" ; mc:stage "интервью" ; mc:daysInStage 21 ; mc:score 71 ; mc:source "hh" ; mc:salary "170 тыс." ; mc:city "Пермь" ; mc:risk "высокий" ; mc:note "готов к переезду" ; mc:vacancy abox:vac_V_108 .
+
+abox:cand_C_404 a mc:candidate ; mc:name "Д. Морозов" ; mc:role "Аналитик данных" ; mc:stage "оффер" ; mc:daysInStage 11 ; mc:score 73 ; mc:source "агентство" ; mc:salary "170 тыс." ; mc:city "Пермь" ; mc:risk "высокий" ; mc:note "нет опыта в нефтехимии" ; mc:vacancy abox:vac_V_103 .
+
+abox:cand_C_405 a mc:candidate ; mc:name "О. Волкова" ; mc:role "Мастер участка пиролиза" ; mc:stage "финал" ; mc:daysInStage 7 ; mc:score 91 ; mc:source "LinkedIn" ; mc:salary "240 тыс." ; mc:city "Пермь" ; mc:risk "высокий" ; mc:note "контроффер от текущего работодателя" ; mc:vacancy abox:vac_V_102 .
+
+abox:cand_C_406 a mc:candidate ; mc:name "К. Лебедев" ; mc:role "Слесарь КИПиА" ; mc:stage "отклик" ; mc:daysInStage 5 ; mc:score 82 ; mc:source "агентство" ; mc:salary "185 тыс." ; mc:city "Екатеринбург" ; mc:risk "низкий" ; mc:note "ожидания выше вилки" ; mc:vacancy abox:vac_V_107 .
+
+abox:cand_C_407 a mc:candidate ; mc:name "Н. Орлова" ; mc:role "Руководитель проектов" ; mc:stage "скрининг" ; mc:daysInStage 1 ; mc:score 53 ; mc:source "реферал" ; mc:salary "240 тыс." ; mc:city "Москва" ; mc:risk "высокий" ; mc:note "сильный опыт в пиролизе" ; mc:vacancy abox:vac_V_108 .
+
+abox:cand_C_408 a mc:candidate ; mc:name "В. Зайцев" ; mc:role "Экономист" ; mc:stage "интервью" ; mc:daysInStage 17 ; mc:score 62 ; mc:source "LinkedIn" ; mc:salary "220 тыс." ; mc:city "Екатеринбург" ; mc:risk "высокий" ; mc:note "рекомендован коллегой" ; mc:vacancy abox:vac_V_109 .
+
+abox:cand_C_409 a mc:candidate ; mc:name "Т. Никитина" ; mc:role "Аналитик данных" ; mc:stage "оффер" ; mc:daysInStage 11 ; mc:score 70 ; mc:source "LinkedIn" ; mc:salary "185 тыс." ; mc:city "Пермь" ; mc:risk "высокий" ; mc:note "сильный опыт в пиролизе" ; mc:vacancy abox:vac_V_103 .
+
+abox:cand_C_410 a mc:candidate ; mc:name "Р. Фёдоров" ; mc:role "Аналитик данных" ; mc:stage "интервью" ; mc:daysInStage 12 ; mc:score 58 ; mc:source "hh" ; mc:salary "240 тыс." ; mc:city "удалённо" ; mc:risk "средний" ; mc:note "нет опыта в нефтехимии" ; mc:vacancy abox:vac_V_103 .
+
+abox:cand_C_411 a mc:candidate ; mc:name "Л. Гусева" ; mc:role "HR-партнёр" ; mc:stage "отклик" ; mc:daysInStage 12 ; mc:score 79 ; mc:source "LinkedIn" ; mc:salary "200 тыс." ; mc:city "Пермь" ; mc:risk "средний" ; mc:note "контроффер от текущего работодателя" ; mc:vacancy abox:vac_V_110 .
+
+abox:cand_C_412 a mc:candidate ; mc:name "П. Михайлов" ; mc:role "Мастер участка пиролиза" ; mc:stage "скрининг" ; mc:daysInStage 14 ; mc:score 95 ; mc:source "агентство" ; mc:salary "150 тыс." ; mc:city "Екатеринбург" ; mc:risk "высокий" ; mc:note "рекомендован коллегой" ; mc:vacancy abox:vac_V_102 .
+
+abox:cand_C_413 a mc:candidate ; mc:name "И. Крылова" ; mc:role "Юрист по договорам" ; mc:stage "оффер" ; mc:daysInStage 8 ; mc:score 58 ; mc:source "агентство" ; mc:salary "150 тыс." ; mc:city "Екатеринбург" ; mc:risk "средний" ; mc:note "рекомендован коллегой" ; mc:vacancy abox:vac_V_105 .
+
+abox:cand_C_414 a mc:candidate ; mc:name "Г. Виноградов" ; mc:role "Руководитель проектов" ; mc:stage "отклик" ; mc:daysInStage 5 ; mc:score 89 ; mc:source "LinkedIn" ; mc:salary "240 тыс." ; mc:city "Москва" ; mc:risk "высокий" ; mc:note "ожидания выше вилки" ; mc:vacancy abox:vac_V_108 .
+
+abox:cand_C_415 a mc:candidate ; mc:name "А. Тихонова" ; mc:role "Аналитик данных" ; mc:stage "финал" ; mc:daysInStage 20 ; mc:score 75 ; mc:source "агентство" ; mc:salary "220 тыс." ; mc:city "Москва" ; mc:risk "низкий" ; mc:note "контроффер от текущего работодателя" ; mc:vacancy abox:vac_V_103 .
+
+abox:cand_C_416 a mc:candidate ; mc:name "Б. Егоров" ; mc:role "HR-партнёр" ; mc:stage "отклик" ; mc:daysInStage 1 ; mc:score 72 ; mc:source "реферал" ; mc:salary "240 тыс." ; mc:city "Пермь" ; mc:risk "низкий" ; mc:note "рекомендован коллегой" ; mc:vacancy abox:vac_V_110 .
+
+abox:cand_C_417 a mc:candidate ; mc:name "Ю. Павлова" ; mc:role "Специалист по закупкам" ; mc:stage "финал" ; mc:daysInStage 19 ; mc:score 74 ; mc:source "карьерный сайт" ; mc:salary "240 тыс." ; mc:city "Москва" ; mc:risk "средний" ; mc:note "нет опыта в нефтехимии" ; mc:vacancy abox:vac_V_104 .
+
+abox:cand_C_418 a mc:candidate ; mc:name "Ф. Соловьёв" ; mc:role "Мастер участка пиролиза" ; mc:stage "скрининг" ; mc:daysInStage 6 ; mc:score 49 ; mc:source "агентство" ; mc:salary "170 тыс." ; mc:city "Пермь" ; mc:risk "высокий" ; mc:note "нет опыта в нефтехимии" ; mc:vacancy abox:vac_V_102 .
+
+abox:cand_C_419 a mc:candidate ; mc:name "В. Козлова" ; mc:role "Юрист по договорам" ; mc:stage "скрининг" ; mc:daysInStage 11 ; mc:score 73 ; mc:source "агентство" ; mc:salary "170 тыс." ; mc:city "удалённо" ; mc:risk "средний" ; mc:note "нет опыта в нефтехимии" ; mc:vacancy abox:vac_V_105 .
+
+abox:cand_C_420 a mc:candidate ; mc:name "Э. Богданов" ; mc:role "Слесарь КИПиА" ; mc:stage "отклик" ; mc:daysInStage 18 ; mc:score 96 ; mc:source "hh" ; mc:salary "220 тыс." ; mc:city "удалённо" ; mc:risk "высокий" ; mc:note "готов к переезду" ; mc:vacancy abox:vac_V_107 .
+
+abox:cand_C_421 a mc:candidate ; mc:name "Я. Киселёва" ; mc:role "Руководитель проектов" ; mc:stage "финал" ; mc:daysInStage 13 ; mc:score 96 ; mc:source "LinkedIn" ; mc:salary "170 тыс." ; mc:city "Пермь" ; mc:risk "низкий" ; mc:note "рекомендован коллегой" ; mc:vacancy abox:vac_V_108 .
+
+abox:cand_C_422 a mc:candidate ; mc:name "М. Романов" ; mc:role "Инженер по надёжности" ; mc:stage "отклик" ; mc:daysInStage 5 ; mc:score 67 ; mc:source "карьерный сайт" ; mc:salary "220 тыс." ; mc:city "удалённо" ; mc:risk "низкий" ; mc:note "контроффер от текущего работодателя" ; mc:vacancy abox:vac_V_101 .
+
+abox:cand_C_423 a mc:candidate ; mc:name "А. Фомина" ; mc:role "HR-партнёр" ; mc:stage "отклик" ; mc:daysInStage 20 ; mc:score 95 ; mc:source "карьерный сайт" ; mc:salary "220 тыс." ; mc:city "Екатеринбург" ; mc:risk "низкий" ; mc:note "сильный опыт в пиролизе" ; mc:vacancy abox:vac_V_110 .
+
+abox:cand_C_424 a mc:candidate ; mc:name "Д. Ковалёв" ; mc:role "HR-партнёр" ; mc:stage "финал" ; mc:daysInStage 7 ; mc:score 70 ; mc:source "hh" ; mc:salary "185 тыс." ; mc:city "Москва" ; mc:risk "высокий" ; mc:note "рекомендован коллегой" ; mc:vacancy abox:vac_V_110 .
+
+abox:cand_C_425 a mc:candidate ; mc:name "К. Архипова" ; mc:role "Мастер участка пиролиза" ; mc:stage "интервью" ; mc:daysInStage 15 ; mc:score 80 ; mc:source "LinkedIn" ; mc:salary "150 тыс." ; mc:city "Москва" ; mc:risk "низкий" ; mc:note "готов к переезду" ; mc:vacancy abox:vac_V_102 .
+
+abox:cand_C_426 a mc:candidate ; mc:name "С. Беляев" ; mc:role "Мастер участка пиролиза" ; mc:stage "отклик" ; mc:daysInStage 2 ; mc:score 90 ; mc:source "агентство" ; mc:salary "150 тыс." ; mc:city "Пермь" ; mc:risk "низкий" ; mc:note "рекомендован коллегой" ; mc:vacancy abox:vac_V_102 .
+
+abox:cand_C_427 a mc:candidate ; mc:name "Н. Тарасова" ; mc:role "Слесарь КИПиА" ; mc:stage "скрининг" ; mc:daysInStage 8 ; mc:score 73 ; mc:source "агентство" ; mc:salary "185 тыс." ; mc:city "Москва" ; mc:risk "средний" ; mc:note "сильный опыт в пиролизе" ; mc:vacancy abox:vac_V_107 .
+
+abox:cand_C_428 a mc:candidate ; mc:name "И. Григорьев" ; mc:role "Руководитель проектов" ; mc:stage "отклик" ; mc:daysInStage 12 ; mc:score 93 ; mc:source "LinkedIn" ; mc:salary "170 тыс." ; mc:city "Москва" ; mc:risk "низкий" ; mc:note "готов к переезду" ; mc:vacancy abox:vac_V_108 .
+
+abox:cand_C_429 a mc:candidate ; mc:name "Е. Ершова" ; mc:role "Руководитель проектов" ; mc:stage "скрининг" ; mc:daysInStage 20 ; mc:score 72 ; mc:source "LinkedIn" ; mc:salary "240 тыс." ; mc:city "Пермь" ; mc:risk "средний" ; mc:note "нет опыта в нефтехимии" ; mc:vacancy abox:vac_V_108 .
+
+abox:iv_IV_300 a mc:interview ; mc:candidate "Т. Никитина" ; mc:role "Аналитик данных" ; mc:date "2026-10-27" ; mc:time "15:30" ; mc:type "техническое" ; mc:interviewer "Р. Смирнов" ; mc:score 85 ; mc:status "запланировано" .
+
+abox:iv_IV_301 a mc:interview ; mc:candidate "С. Кузнецов" ; mc:role "Специалист по закупкам" ; mc:date "2026-10-04" ; mc:time "14:00" ; mc:type "оффер-встреча" ; mc:interviewer "Т. Орлова" ; mc:score 56 ; mc:status "запланировано" .
+
+abox:iv_IV_302 a mc:interview ; mc:candidate "М. Романов" ; mc:role "Инженер по надёжности" ; mc:date "2026-09-28" ; mc:time "11:30" ; mc:type "финал" ; mc:interviewer "А. Гусев" ; mc:score 91 ; mc:status "отменено" .
+
+abox:iv_IV_303 a mc:interview ; mc:candidate "Я. Киселёва" ; mc:role "Руководитель проектов" ; mc:date "2026-09-13" ; mc:time "14:00" ; mc:type "скрининг" ; mc:interviewer "Р. Смирнов" ; mc:score 70 ; mc:status "отменено" .
+
+abox:iv_IV_304 a mc:interview ; mc:candidate "В. Зайцев" ; mc:role "Экономист" ; mc:date "2026-10-31" ; mc:time "11:30" ; mc:type "техническое" ; mc:interviewer "Е. Белова" ; mc:score 88 ; mc:status "отменено" .
+
+abox:iv_IV_305 a mc:interview ; mc:candidate "В. Зайцев" ; mc:role "Экономист" ; mc:date "2026-10-16" ; mc:time "15:30" ; mc:type "техническое" ; mc:interviewer "Т. Орлова" ; mc:score 79 ; mc:status "проведено" .
+
+abox:iv_IV_306 a mc:interview ; mc:candidate "И. Крылова" ; mc:role "Юрист по договорам" ; mc:date "2026-09-30" ; mc:time "17:00" ; mc:type "финал" ; mc:interviewer "Е. Белова" ; mc:score 92 ; mc:status "проведено" .
+
+abox:iv_IV_307 a mc:interview ; mc:candidate "В. Козлова" ; mc:role "Юрист по договорам" ; mc:date "2026-09-18" ; mc:time "10:00" ; mc:type "техническое" ; mc:interviewer "Е. Белова" ; mc:score 52 ; mc:status "проведено" .
+
+abox:iv_IV_308 a mc:interview ; mc:candidate "К. Архипова" ; mc:role "Мастер участка пиролиза" ; mc:date "2026-10-11" ; mc:time "14:00" ; mc:type "скрининг" ; mc:interviewer "Р. Смирнов" ; mc:score 82 ; mc:status "отменено" .
+
+abox:iv_IV_309 a mc:interview ; mc:candidate "М. Петрова" ; mc:role "Экономист" ; mc:date "2026-09-26" ; mc:time "17:00" ; mc:type "оффер-встреча" ; mc:interviewer "Т. Орлова" ; mc:score 65 ; mc:status "запланировано" .
+
+abox:src_hh a mc:source ; mc:name "hh" ; mc:count 168 ; mc:hired 6 ; mc:cost 0 .
+
+abox:src________ a mc:source ; mc:name "реферал" ; mc:count 42 ; mc:hired 4 ; mc:cost 120000 .
+
+abox:src_______________ a mc:source ; mc:name "карьерный сайт" ; mc:count 54 ; mc:hired 3 ; mc:cost 0 .
+
+abox:src__________ a mc:source ; mc:name "агентство" ; mc:count 28 ; mc:hired 2 ; mc:cost 480000 .
+
+abox:src_LinkedIn a mc:source ; mc:name "LinkedIn" ; mc:count 20 ; mc:hired 1 ; mc:cost 60000 .
