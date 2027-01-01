@@ -468,6 +468,29 @@
     return { topicsHtml, body };
   }
 
+  function memoryConclusions() {
+    const list = M.conclusions || [];
+    const acts = list.reduce((s, c) => s + c.actions.length, 0);
+    const avgConf = list.length ? Math.round(list.reduce((s, c) => s + c.confidence, 0) / list.length) : 0;
+    const html = list.map((c, i) => {
+      const facts = c.facts.map((f) => '<span class="cw-cfact">' + esc(f) + '</span>').join('');
+      const why = c.why.map((w, k) => '<div class="cw-whyrow"><span class="cw-whyn">' + (k + 1) + '</span><div><b>' + esc(w.q) + '</b><span>' + esc(w.a) + '</span></div></div>').join('');
+      const actsHtml = c.actions.map((a) => '<div class="cw-actrow"><span class="cw-badge' + (a.type.indexOf('Системное') === 0 ? ' ok' : a.type === 'Корректирующее' ? ' warn' : '') + '">' + esc(a.type) + '</span><div><b>' + esc(a.title) + '</b><span class="cw-actmeta">' + esc(a.owner) + ' · ' + esc(a.due) + ' · ' + esc(a.effect) + '</span></div></div>').join('');
+      return '<div class="cw-conc">' +
+        '<div class="cw-memhead"><span class="cw-badge alarm">вывод ' + (i + 1) + '</span><span class="cw-mbadge">' + esc(c.branch) + '</span><span class="cw-conc-conf">уверенность ' + c.confidence + '%</span></div>' +
+        '<b class="cw-mtitle">' + esc(c.label) + '</b>' +
+        '<div class="cw-mnote">' + esc(c.note) + '</div>' +
+        '<div class="cw-cfacts">' + facts + '</div>' +
+        '<div class="cw-whys">' + why + '</div>' +
+        '<div class="cw-root"><span>Коренная причина</span><b>' + esc(c.root) + '</b></div>' +
+        '<div class="cw-cacts">' + actsHtml + '</div>' +
+        '<div class="cw-note">Эффект: ' + esc(c.effect) + ' · Подтверждено: ' + esc(c.evidence) + ' · цепочка «5 почему» синтезирована по данным (это вывод, а не запись журнала)</div>' +
+      '</div>';
+    }).join('');
+    const facts = list.reduce((s, c) => s + c.facts.length, 0);
+    return { list, html, avgConf, acts, facts };
+  }
+
   function memory() {
     const view = st().memView || 'Лента';
     const v = M.meta.counts, k = M.meta.kinds;
@@ -490,7 +513,7 @@
           ${W.filter('Тип события', L.type, 'hr.memType')}
           ${((st().memStage || 'Все') !== 'Все' || (st().memType || 'Все') !== 'Все' || (st().memTopic || 'all') !== 'all') ? `<button class="cw-btn ghost sm" data-act="memClearFilters" title="Сбросить фильтры ленты">${ic('x', 12)} Сбросить фильтр</button>` : ''}
           <div class="sp"></div>
-          ${W.seg(['Лента', 'Дерево'], view, 'hr.memView')}
+          ${W.seg(['Лента', 'Дерево', 'Выводы'], view, 'hr.memView')}
         </div>`;
       kpis = `<div class="cw-kpis k4">
         ${W.kpi('Событий', String(L.filtered.length), '', L.stage === 'Все' && L.type === 'Все' ? 'эпизоды за период' : 'под фильтр')}
@@ -507,12 +530,12 @@
           ${W.w('По этапам', `<div class="cw-list">${L.stageList}</div>`, { sub: `${L.base.length} событий`, f: '<span>Клик по этапу — фильтр</span>' })}
         </div>
       </div>`;
-    } else {
+    } else if (view === 'Дерево') {
       const T = memoryTreeView();
       const mm = st().memMode || '2D';
       filters = `
         <div class="cw-filters">
-          ${W.seg(['Лента', 'Дерево'], view, 'hr.memView')}
+          ${W.seg(['Лента', 'Дерево', 'Выводы'], view, 'hr.memView')}
           <div class="cw-seg">${['Все', 'Семантика', 'Эпизоды'].map((s) => '<button class="' + ((st().memScope || 'Все') === s ? 'on' : '') + '" data-set="hr.memScope=' + s + '">' + s + '</button>').join('')}</div>
           ${W.filter('Тема', (st().memTopic || 'all') === 'all' ? 'Все ' + v.topics : ((M.topics.find((t) => t.id === st().memTopic) || {}).label || ''), 'hr.memTopic')}
           ${((st().memScope || 'Все') !== 'Все' || (st().memTopic || 'all') !== 'all') ? `<button class="cw-btn ghost sm" data-act="memClearFilters" title="Сбросить фильтр памяти">${ic('x', 12)} Сбросить фильтр</button>` : ''}
@@ -534,6 +557,16 @@
           ${W.w('Запись', T.body, { sub: 'выбрано' })}
         </div>
       </div>`;
+    } else {
+      const K = memoryConclusions();
+      filters = '<div class="cw-filters">' + W.seg(['Лента', 'Дерево', 'Выводы'], view, 'hr.memView') + '<div class="sp"></div><span class="cw-note" style="align-self:center">Выводы — разборы причин по данным экрана: воронка, отказы, вакансии, интервью, источники</span></div>';
+      kpis = '<div class="cw-kpis k4">' +
+        W.kpi('Выводы', String(K.list.length), '', 'разборов причин по данным') +
+        W.kpi('Уверенность', K.avgConf + '%', '', 'средняя оценка по подтверждениям') +
+        W.kpi('Фактов', String(K.facts), '', 'цифр из данных в разборах') +
+        W.kpi('Мероприятий', String(K.acts), '', 'системные · корректирующие · предупреждающие') +
+      '</div>';
+      grid = '<div class="cw-grid"><div class="s12 cw-col">' + K.html + '</div></div>';
     }
     return `
     <div class="cw" data-theme="${window.ST.theme}">
