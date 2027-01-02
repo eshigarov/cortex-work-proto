@@ -103,7 +103,9 @@ window.SCREENS = window.SCREENS || {};
                 ${roleChip()}
                 ${W.filter('', st().period, 'hr.period', 'ppr')}
                 <button class="cw-btn ghost sm" data-set="hr.sheet=view">${ic('tune', 13)} Настроить вид</button>
-                <button class="cw-btn primary sm" data-modal="newVacancy">${ic('plus', 13)} Создать вакансию</button>
+                <button class="cw-btn ghost sm" data-csv="hrOverview">${ic('download', 13)} Экспорт CSV</button>
+                <button class="cw-btn ghost sm" data-modal="newVacancy">${ic('plus', 13)} Создать вакансию</button>
+                <button class="cw-btn primary sm" data-set="hr.sheet=ai">${ic('sparkle', 13)} Спросить ассистента</button>
               </div>
             </div>
             ${TABS('overview')}
@@ -157,8 +159,9 @@ window.SCREENS = window.SCREENS || {};
               <div><h1>Воронка и источники</h1><p>312 откликов → 11 офферов · конверсия 3,5% · ${esc(st().period)}</p></div>
               <div class="cw-head-r">
                 ${W.chip(ic('user', 13) + ' Роль: <b>' + esc(st().role) + '</b>', 'hr.role')}
-                <button class="cw-btn ghost sm" data-csv="hrFunnel">${ic('download', 13)} Экспорт</button>
-                <button class="cw-btn primary sm" data-modal="newVacancy">${ic('plus', 13)} Создать вакансию</button>
+                <button class="cw-btn ghost sm" data-csv="hrFunnel">${ic('download', 13)} Экспорт CSV</button>
+                <button class="cw-btn ghost sm" data-modal="newVacancy">${ic('plus', 13)} Создать вакансию</button>
+                <button class="cw-btn primary sm" data-set="hr.sheet=ai">${ic('sparkle', 13)} Спросить ассистента</button>
               </div>
             </div>
             ${TABS('funnel')}
@@ -228,8 +231,9 @@ window.SCREENS = window.SCREENS || {};
               <div><h1>Кандидаты</h1><p>${H.candidates.length} активных кандидатов · ${H.vacancies.length} вакансий · ${esc(st().period)}</p></div>
               <div class="cw-head-r">
                 ${W.chip(ic('user', 13) + ' Роль: <b>' + esc(st().role) + '</b>', 'hr.role')}
-                <button class="cw-btn ghost sm" data-csv="hrCandidates">${ic('download', 13)} Экспорт</button>
-                <button class="cw-btn primary sm" data-modal="scheduleInterview">${ic('ppr', 13)} Назначить интервью</button>
+                <button class="cw-btn ghost sm" data-csv="hrCandidates">${ic('download', 13)} Экспорт CSV</button>
+                <button class="cw-btn ghost sm" data-modal="scheduleInterview">${ic('ppr', 13)} Назначить интервью</button>
+                <button class="cw-btn primary sm" data-set="hr.sheet=ai">${ic('sparkle', 13)} Спросить ассистента</button>
               </div>
             </div>
             ${TABS('candidates')}
@@ -312,8 +316,9 @@ window.SCREENS = window.SCREENS || {};
               <div><h1>Вакансии</h1><p>${H.vacancies.length} открытых · ${new Set(H.vacancies.map((v) => v.dept)).size} подразделений · ${esc(st().period)}</p></div>
               <div class="cw-head-r">
                 ${W.chip(ic('user', 13) + ' Роль: <b>' + esc(st().role) + '</b>', 'hr.role')}
-                <button class="cw-btn ghost sm" data-csv="hrVacancies">${ic('download', 13)} Экспорт</button>
-                <button class="cw-btn primary sm" data-modal="newVacancy">${ic('plus', 13)} Создать вакансию</button>
+                <button class="cw-btn ghost sm" data-csv="hrVacancies">${ic('download', 13)} Экспорт CSV</button>
+                <button class="cw-btn ghost sm" data-modal="newVacancy">${ic('plus', 13)} Создать вакансию</button>
+                <button class="cw-btn primary sm" data-set="hr.sheet=ai">${ic('sparkle', 13)} Спросить ассистента</button>
               </div>
             </div>
             ${TABS('vacancies')}
@@ -322,7 +327,7 @@ window.SCREENS = window.SCREENS || {};
               ${W.filter('Приоритет', st().vacPrio === 'Все' ? 'Все' : st().vacPrio, 'hr.vacPrio')}
               ${W.filter('Период', st().period, 'hr.period')}
               <div class="sp"></div>
-              <button class="cw-filter" data-set="hr.dept=Все;hr.vacPrio=Все">${ic('filter', 13)} Сбросить фильтры</button>
+              <button class="cw-filter" data-set="hr.dept=Все;hr.vacPrio=Все">${ic('filter', 13)} Сбросить фильтр</button>
             </div>
             <div class="cw-kpis k4">
               ${W.kpi('Открытых вакансий', String(list.length), '', st().dept === 'Все' ? 'в работе' : 'подразделение: ' + st().dept)}
@@ -377,8 +382,9 @@ window.SCREENS = window.SCREENS || {};
               <div><h1>Интервью</h1><p>${H.interviews.length} встреч · ${esc(st().period)}</p></div>
               <div class="cw-head-r">
                 ${W.chip(ic('user', 13) + ' Роль: <b>' + esc(st().role) + '</b>', 'hr.role')}
-                <button class="cw-btn ghost sm" data-csv="hrInterviews">${ic('download', 13)} Экспорт</button>
-                <button class="cw-btn primary sm" data-modal="scheduleInterview">${ic('plus', 13)} Назначить интервью</button>
+                <button class="cw-btn ghost sm" data-csv="hrInterviews">${ic('download', 13)} Экспорт CSV</button>
+                <button class="cw-btn ghost sm" data-modal="scheduleInterview">${ic('plus', 13)} Назначить интервью</button>
+                <button class="cw-btn primary sm" data-set="hr.sheet=ai">${ic('sparkle', 13)} Спросить ассистента</button>
               </div>
             </div>
             ${TABS('interviews')}
@@ -387,7 +393,7 @@ window.SCREENS = window.SCREENS || {};
               ${W.filter('Тип', type === 'Все' ? 'Все' : type, 'hr.ivType')}
               ${W.filter('Период', st().period, 'hr.period')}
               <div class="sp"></div>
-              <button class="cw-filter" data-set="hr.ivStatus=Все;hr.ivType=Все">${ic('filter', 13)} Сбросить</button>
+              <button class="cw-filter" data-set="hr.ivStatus=Все;hr.ivType=Все">${ic('filter', 13)} Сбросить фильтр</button>
             </div>
             <div class="cw-kpis k4">
               ${W.kpi('Всего встреч', String(H.interviews.length), '', 'за период')}
@@ -482,7 +488,7 @@ window.SCREENS = window.SCREENS || {};
               <div><h1>Память компании</h1><p>${H.feed.length} событий найма · ${esc(st().period)}</p></div>
               <div class="cw-head-r">
                 ${W.filter('Этап', stage === 'Все' ? 'Все' : stage, 'hr.memStage')}
-                <button class="cw-btn ghost sm" data-csv="hrFeed">${ic('download', 13)} Экспорт</button>
+                <button class="cw-btn ghost sm" data-csv="hrFeed">${ic('download', 13)} Экспорт CSV</button>
               </div>
             </div>
             ${TABS('memory')}

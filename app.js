@@ -368,6 +368,7 @@
   const CSVS = {
     hrCandidates: () => ({ name: 'hr-candidates.csv', head: ['id', 'name', 'vacancy', 'role', 'stage', 'daysInStage', 'score', 'source', 'salary', 'city', 'risk'], rows: H.candidates.map((c) => [c.id, c.name, c.vacancy, c.role, c.stage, c.daysInStage, c.score, c.source, c.salary, c.city, c.risk]) }),
     hrVacancies: () => ({ name: 'hr-vacancies.csv', head: ['id', 'title', 'dept', 'grade', 'priority', 'daysOpen', 'target', 'found', 'city', 'salary'], rows: H.vacancies.map((v) => [v.id, v.title, v.dept, v.grade, v.priority, v.daysOpen, v.target, v.found, v.city, v.salary]) }),
+    hrOverview: () => ({ name: 'hr-overview.csv', head: ['metric', 'value', 'note'], rows: H.kpi.map((k) => [k.label, k.value, k.note]) }),
     hrFunnel: () => ({ name: 'hr-funnel.csv', head: ['stage', 'count', 'conv'], rows: H.funnel.map((f) => [f.stage, f.count, f.conv]) }),
     hrInterviews: () => ({ name: 'hr-interviews.csv', head: ['id', 'candidate', 'role', 'date', 'time', 'type', 'interviewer', 'score', 'status'], rows: H.interviews.map((i) => [i.id, i.candidate, i.role, i.date, i.time, i.type, i.interviewer, i.score, i.status]) }),
     hrFeed: () => ({ name: 'hr-feed.csv', head: ['id', 'date', 'candidate', 'role', 'text', 'stage'], rows: H.feed.map((e) => [e.id, e.date, e.candidate, e.role, e.text, e.stage]) }),

@@ -171,114 +171,89 @@ add('sem:ai:epi', 'Журнал найма · ' + str(len(hr['feed'])) + ' ба�
     'Эпизоды пишутся по мере работы воронки: отклик, скрининг, интервью, финал, оффер. Эпизоды — источник для метрик и обучения.',
     'hr.json · feed', ['event', 'metric', 'memoryrecord'])
 
-# ---------- эпизодическая память ----------
+# ---------- эпизодическая память: журнал по воронке hr.json ----------
 rng = random.Random(20261230)
 start_d = dt.date(2026, 9, 1)
 end_d = dt.date(2026, 11, 24)
 
-STAGE_ORDER = ['отклик', 'скрининг', 'интервью', 'финал', 'оффер']
 STAGE_TOPIC = {'отклик': 'funnel', 'скрининг': 'funnel', 'интервью': 'interview', 'финал': 'interview', 'оффер': 'offer'}
-IV_BY_CAND = {}
-for iv0 in hr['interviews']:
-    IV_BY_CAND.setdefault(iv0['candidate'], []).append(iv0)
+fun = {f['stage']: f['count'] for f in hr['funnel']}
+n_app, n_scr, n_iv, n_fin, n_off = fun['Отклики'], fun['Скрининг'], fun['Интервью'], fun['Финал'], fun['Оффер']
+n_hired = 8
+cands = hr['candidates']
+vac_by_role = {v['title']: v for v in hr['vacancies']}
+rej_pool = []
+for r0 in hr['rejections']:
+    rej_pool += [r0['reason']] * r0['count']
+rng.shuffle(rej_pool)
+n_rej = len(rej_pool)
 
-feed = [dict(e) for e in hr['feed']]
-_ev = [400]
+feed = []
+_ev = [500]
 
 
-def clamp(d):
-    return max(start_d, min(end_d, d))
-
-
-def ev(cand, date, text, stage):
+def add_ev(date, cand, text, stage):
     _ev[0] += 1
-    feed.append({'id': 'EV-' + str(_ev[0]), 'date': clamp(date).isoformat(), 'candidate': cand['name'],
-                 'role': cand['role'], 'text': text, 'stage': stage, 'vacancy': cand.get('vacancy', '')})
+    feed.append({'id': 'EV-' + str(_ev[0]), 'date': max(start_d, min(end_d, date)).isoformat(),
+                 'candidate': cand['name'], 'role': cand['role'], 'text': text, 'stage': stage,
+                 'vacancy': cand.get('vacancy', '')})
 
 
-def add_trail(cand, end_date, upto):
-    idx = STAGE_ORDER.index(upto) if upto in STAGE_ORDER else 0
-    cur = clamp(end_date)
-    spans = []
-    for k in range(idx, -1, -1):
-        dur = 2 + (rng.randrange(0, 5) if k else 0)
-        s = clamp(cur - dt.timedelta(days=dur))
-        spans.append([STAGE_ORDER[k], s, cur])
-        cur = clamp(s - dt.timedelta(days=rng.randrange(0, 2)))
-    spans.reverse()
-    ivs0 = IV_BY_CAND.get(cand['name']) or []
-    if ivs0:
-        try:
-            ivd = dt.date.fromisoformat(ivs0[0]['date'])
-        except Exception:
-            ivd = None
-        if ivd:
-            jj = next((i for i, sp in enumerate(spans) if sp[0] == 'интервью'), None)
-            if jj is not None:
-                delta = clamp(ivd) - spans[jj][1]
-                for sp in spans:
-                    sp[1] = clamp(sp[1] + delta)
-                    sp[2] = clamp(sp[2] + delta)
-    for stg, s, e in spans:
-        if stg == 'отклик':
-            ev(cand, s, 'отклик через «' + cand.get('source', 'hh') + '» · резюме разобрано агентом', 'отклик')
-        elif stg == 'скрининг':
-            ok = cand['score'] >= 50
-            ev(cand, s, ('скрининг пройден' if ok else 'скрининг не пройден') + ' · скоринг ' + str(cand['score']), 'скрининг')
-        elif stg == 'интервью':
-            ivs = IV_BY_CAND.get(cand['name']) or []
-            if ivs:
-                iv0 = ivs[0]
-                ev(cand, s, 'интервью (' + iv0['type'] + ') · ' + iv0['interviewer'] + ' · ' + iv0['status'] + ' · оценка ' + str(iv0['score']), 'интервью')
-            else:
-                ev(cand, s, 'интервью проведено · оценка ' + str(min(95, cand['score'] + rng.randrange(-8, 6))), 'интервью')
-        elif stg == 'финал':
-            ev(cand, s, 'кандидат вышел на финал · встреча с нанимающим руководителем', 'финал')
-        else:
-            if cand.get('hasOffer'):
-                ev(cand, s, 'оффер отправлен · ' + cand['salary'], 'оффер')
-                note = cand.get('note') or ''
-                if 'контроффер' in note:
-                    ev(cand, e, 'контроффер от текущего работодателя · ожидание решения', 'оффер')
-                else:
-                    ev(cand, e, 'оффер принят · выход согласован', 'оффер')
-            else:
-                ev(cand, s, 'обсуждение оффера · ' + cand['salary'], 'оффер')
+# статусы кейсов: 312 откликов; 148 прошли скрининг; 64 — интервью; 27 — финал; 11 — оффер; 8 — выход
+flags = []
+for i in range(n_app):
+    if i < n_hired:
+        flags.append('hired')
+    elif i < n_off:
+        flags.append('offer')
+    elif i < n_fin:
+        flags.append('final')
+    elif i < n_iv:
+        flags.append('interview')
+    elif i < n_scr:
+        flags.append('screening')
+    else:
+        flags.append('applied')
+rng.shuffle(flags)
+rejects = [0] * n_app
+for k in range(n_rej):
+    rejects[k % n_app] += 1
 
+for i in range(n_app):
+    c0 = cands[i % len(cands)]
+    st = flags[i]
+    d0 = start_d + dt.timedelta(days=rng.randrange(0, 55))
+    add_ev(d0, c0, 'отклик через «' + c0['source'] + '» · резюме разобрано агентом', 'отклик')
+    d = d0
+    if st in ('screening', 'interview', 'final', 'offer', 'hired'):
+        d = d + dt.timedelta(days=1 + rng.randrange(0, 4))
+        add_ev(d, c0, 'скрининг пройден · скоринг ' + str(c0['score']), 'скрининг')
+    if st in ('interview', 'final', 'offer', 'hired'):
+        d = d + dt.timedelta(days=2 + rng.randrange(0, 5))
+        add_ev(d, c0, 'интервью проведено · оценка ' + str(max(45, min(95, c0['score'] + rng.randrange(-8, 6)))), 'интервью')
+    if st in ('final', 'offer', 'hired'):
+        d = d + dt.timedelta(days=2 + rng.randrange(0, 5))
+        add_ev(d, c0, 'кандидат вышел на финал · встреча с нанимающим руководителем', 'финал')
+    if st in ('offer', 'hired'):
+        d = d + dt.timedelta(days=1 + rng.randrange(0, 4))
+        add_ev(d, c0, 'оффер отправлен · ' + c0['salary'], 'оффер')
+    if st == 'hired':
+        d = d + dt.timedelta(days=3 + rng.randrange(0, 6))
+        add_ev(d, c0, 'оффер принят · выход на работу согласован', 'оффер')
 
-# трассы реальных 30 кандидатов hr.json (у кого есть события в исходном feed — берём их как есть)
-_feed_names = {e['candidate'] for e in hr['feed']}
-for c0 in hr['candidates']:
-    if c0['name'] in _feed_names:
-        continue
-    end0 = end_d - dt.timedelta(days=int(c0.get('daysInStage') or 0))
-    add_trail(c0, end0, c0['stage'])
-
-# поток остальных кандидатов периода — до 1000 эпизодов (демо-контур, HR_DATA)
-SURNAMES = ['Абрамов', 'Богданов', 'Верещагин', 'Горбунов', 'Дьяков', 'Ершов', 'Жуков', 'Зимин', 'Игнатьев', 'Калинин',
-            'Лаптев', 'Мещеряков', 'Никифоров', 'Осипов', 'Пантелеев', 'Рожков', 'Савельев', 'Тарасов', 'Устинов', 'Фомин',
-            'Хомяков', 'Чернов', 'Шестаков', 'Щербаков', 'Юдин', 'Яковлев', 'Белоусов', 'Власов', 'Григорьев', 'Демидов']
-INITIALS = ['А.', 'И.', 'С.', 'М.', 'Д.', 'Е.', 'О.', 'В.', 'П.', 'Н.']
-VAC_LIST = hr['vacancies']
-SRC_LIST = [s['source'] for s in hr['sources']]
-synth_i = 0
-while len(feed) < 1000 and synth_i < 600:
-    synth_i += 1
-    v0 = rng.choice(VAC_LIST)
-    sal0 = (v0.get('salary') or '150–200 тыс.').split('–')[0].strip() + ' тыс.'
-    sc0 = rng.randrange(44, 96)
-    stg0 = rng.choices(STAGE_ORDER, weights=[34, 26, 22, 11, 7], k=1)[0]
-    nm = SURNAMES[(synth_i - 1) % len(SURNAMES)] + ' ' + INITIALS[((synth_i - 1) // len(SURNAMES)) % len(INITIALS)]
-    if synth_i > len(SURNAMES) * len(INITIALS):
-        nm += ' ' + str(synth_i // (len(SURNAMES) * len(INITIALS)) + 1)
-    c0 = {'id': 'C-S%03d' % synth_i, 'name': nm,
-          'role': v0['title'], 'vacancy': v0['id'], 'stage': stg0, 'score': sc0,
-          'source': rng.choice(SRC_LIST), 'salary': sal0, 'note': '', 'hasOffer': stg0 == 'оффер'}
-    add_trail(c0, end_d - dt.timedelta(days=rng.randrange(0, 60)), stg0)
-
+# отказы: 77 причин из hr.json (распределение сохранено)
+ri = 0
+for i in range(n_app):
+    for _ in range(rejects[i]):
+        c0 = cands[i % len(cands)]
+        if ri >= n_rej:
+            break
+        d0 = start_d + dt.timedelta(days=rng.randrange(0, 70))
+        add_ev(d0, c0, 'отказ: ' + rej_pool[ri], 'отказ')
+        ri += 1
 feed.sort(key=lambda e: (e['date'], e['id']))
 for e in feed:
-    topic = STAGE_TOPIC.get(e['stage'], 'funnel')
+    topic = 'funnel' if e['stage'] == 'отказ' else STAGE_TOPIC.get(e['stage'], 'funnel')
     add(e['id'], e['candidate'] + ' · ' + e['text'], topic, 'tp:' + topic, e['date'], 'событие',
         e['role'] + ' · этап: ' + e['stage'] + (' · вакансия ' + e['vacancy'] if e.get('vacancy') else ''),
         'Журнал найма · hr.json', ['event', 'candidate'] + (['vacancy'] if e['stage'] in ('интервью', 'финал', 'оффер') else []))
@@ -474,15 +449,16 @@ for cc in CONCLUSIONS:
                        'actions': [{'title': t, 'type': ty, 'owner': ow, 'due': du, 'effect': ef} for t, ty, ow, du, ef in cc['actions']],
                        'effect': cc['effect']}})
 
-sem = [n for n in nodes if n['kind'] in ('сущность', 'факт', 'правило', 'решение', 'вывод')]
-epi = [n for n in nodes if n['kind'] == 'событие']
+recs = [n for n in nodes if n['id'] != 'root' and not n['id'].startswith('tp:')]
+sem = [n for n in recs if n['kind'] in ('сущность', 'факт', 'правило', 'решение', 'вывод')]
+epi = [n for n in recs if n['kind'] == 'событие']
 records = [n for n in nodes if n['id'] != 'root' and not n['id'].startswith('tp:')]
 meta = {
     'start': START, 'end': '2026-11-24',
     'counts': {'total': len(records), 'semantic': len(sem), 'episodic': len(epi), 'topics': len(TOPICS),
                'conclusions': len(CONCLUSIONS),
                'hubs': sum(1 for n in nodes if n['id'].startswith('tp:'))},
-    'kinds': {k: sum(1 for n in nodes if n['kind'] == k) for k in ['корень', 'сущность', 'факт', 'правило', 'решение', 'вывод', 'событие']},
+    'kinds': {k: sum(1 for n in recs if n['kind'] == k) for k in ['сущность', 'факт', 'правило', 'решение', 'вывод', 'событие']},
     'source': 'scripts/gen_hr_memory.py · seed 20261230',
 }
 topics_js = [{'id': t[0], 'label': t[1], 'color': t[2], 'note': t[3], 'count': sum(1 for n in records if n['topic'] == t[0])} for t in TOPICS]

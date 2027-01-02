@@ -415,14 +415,15 @@
             <div class="cw-head">
               <div><h1>${O.title}</h1><p>${esc(O.note)}</p></div>
               <div class="cw-head-r">
-                <button class="cw-btn ghost sm" data-csv="hrOntology">${ic('download', 13)} Экспорт</button>
+                <span class="cw-chip" style="cursor:default">${ic('ontology', 13)} Классов: <b>${O.classes.length}</b></span>
+                <button class="cw-btn ghost sm" data-csv="hrOntology">${ic('download', 13)} Экспорт CSV</button>
                 <button class="cw-btn primary sm" data-set="hr.sheet=ai">${ic('sparkle', 13)} Спросить ассистента</button>
               </div>
             </div>
             ${TABS('ontology')}
             <div class="cw-filters">
               ${W.filter('Полоса', layerF === 'all' ? 'Все ' + O.layers.length : layerLabel(layerF), 'hr.ontoLayer')}
-              ${sel ? '<button class="cw-chip active" data-act="ontoClear">Класс: <b>' + esc(sel) + '</b> ' + ic('x', 12) + '</button>' : '<button class="cw-filter" data-act="ontoClear">' + ic('filter', 13) + ' Сбросить выбор</button>'}
+              ${sel ? '<button class="cw-chip active" data-act="ontoClear">Класс: <b>' + esc(sel) + '</b> ' + ic('x', 12) + '</button>' : '<button class="cw-filter" data-act="ontoClear">' + ic('filter', 13) + ' Сбросить фильтр</button>'}
               <div class="sp"></div>
               <span class="cw-note" style="align-self:center">Слои · 2D/3D · рост · подписи · вращение · сброс — на панели графа</span>
             </div>
@@ -495,7 +496,7 @@
     }).join('');
     const uniqCand = new Set(filtered.map((e) => e.candidate)).size;
     const refusals = filtered.filter((e) => catOf(e.text) === 'Отказ').length;
-    const offersC = filtered.filter((e) => catOf(e.text) === 'Оффер').length;
+    const offersC = filtered.filter((e) => e.text.indexOf('оффер отправлен') === 0).length;
     return { rows, chart, stageList, filtered, page, pages, first, last, uniqCand, refusals, offersC, base, stage, type, peak: Math.max.apply(null, counts) };
   }
 
@@ -542,7 +543,7 @@
         <div class="cw-head-r">
           <span class="cw-chip" style="cursor:default">${ic('memory', 13)} Записей: <b>${fmtN(v.total)}</b></span>
           <button class="cw-btn ghost sm" data-csv="${view === 'Выводы' ? 'hrConclusions' : 'hrFeed'}">${ic('download', 13)} Экспорт CSV</button>
-          <button class="cw-btn ghost sm" data-nav="hr/process">${ic('flow', 13)} Процессы</button>
+          <button class="cw-btn primary sm" data-set="hr.sheet=ai">${ic('sparkle', 13)} Спросить ассистента</button>
         </div>
       </div>`;
     let filters = '', kpis = '', grid = '';
@@ -553,7 +554,7 @@
           ${W.filter('Период', st().period, 'hr.period')}
           ${W.filter('Этап', L.stage === 'Все' ? 'Все' : L.stage, 'hr.memStage')}
           ${W.filter('Тип события', L.type, 'hr.memType')}
-          ${((st().memStage || 'Все') !== 'Все' || (st().memType || 'Все') !== 'Все') ? `<button class="cw-btn ghost sm" data-act="memClearFilters" title="Сбросить фильтры ленты">${ic('x', 12)} Сбросить фильтр</button>` : ''}
+          ${((st().memStage || 'Все') !== 'Все' || (st().memType || 'Все') !== 'Все') ? `<button class="cw-btn ghost sm" data-act="memClearFilters" title="Сбросить фильтр ленты">${ic('x', 12)} Сбросить фильтр</button>` : ''}
           <div class="sp"></div>
           ${W.seg(['Лента', 'Дерево', 'Выводы'], view, 'hr.memView')}
         </div>`;
