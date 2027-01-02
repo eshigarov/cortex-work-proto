@@ -32,7 +32,7 @@
     const a = ANIM[what];
     if (a.playing) { a.playing = false; return; }
     let total = a.total;
-    if (what === 'onto') { const T = buildOntoTree(); total = T.order.length; }
+    if (what === 'onto') { const T = buildOntoCloud(); total = T.order.length; }
     else total = M.nodes.length;
     if (!isFinite(a.k) || a.k >= total) a.k = 0;
     a.total = total;
@@ -85,43 +85,72 @@
   /* ============================================================
      ОНТОЛОГИЯ · radial-дерево (BFS от «Вакансии»), 2D/3D на canvas
      ============================================================ */
-  let ontoTree = null;
-  function buildOntoTree() {
-    if (ontoTree) return ontoTree;
-    const adj = {}; O.classes.forEach((c) => { adj[c.id] = []; });
-    O.relations.forEach((r0) => { if (adj[r0.s] && adj[r0.t]) { adj[r0.s].push(r0.t); adj[r0.t].push(r0.s); } });
-    const root = 'vacancy';
-    const d = new Map([[root, 0]]), par = new Map([[root, null]]), order = [root];
-    for (let i = 0; i < order.length; i++) {
-      const u = order[i];
-      for (const v of adj[u]) if (!d.has(v)) { d.set(v, (d.get(u) || 0) + 1); par.set(v, u); order.push(v); }
+  /* облако онтологии: force-directed раскладка в 3D (детерминированная) */
+  let ontoCloud = null;
+  function buildOntoCloud() {
+    if (ontoCloud) return ontoCloud;
+    const ids = O.classes.map((c) => c.id);
+    const idx = {}; ids.forEach((id, i) => { idx[id] = i; });
+    const n = ids.length;
+    const deg = {}; ids.forEach((id) => { deg[id] = 0; });
+    const edges = [];
+    O.relations.forEach((r0) => {
+      const a = idx[r0.s], b = idx[r0.t];
+      if (a === undefined || b === undefined) return;
+      deg[r0.s]++; deg[r0.t]++; edges.push([a, b]);
+    });
+    let seed = 987654321;
+    const rnd = () => { seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; };
+    const P = ids.map((id, i) => {
+      const a = i * 2.399963;
+      const r = 210 + (i % 9) * 18;
+      return { x: Math.cos(a) * r, y: Math.sin(a) * r, z: (rnd() - 0.5) * 260, vx: 0, vy: 0, vz: 0 };
+    });
+    const REP = 260000, SPRING = 0.035, LEN = 170, GRAV = 0.0008, DAMP = 0.82;
+    for (let it = 0; it < 520; it++) {
+      for (let i = 0; i < n; i++) {
+        const a = P[i];
+        for (let j = i + 1; j < n; j++) {
+          const b = P[j];
+          let dx = a.x - b.x, dy = a.y - b.y, dz = a.z - b.z;
+          let d2 = dx * dx + dy * dy + dz * dz;
+          if (d2 < 1) { d2 = 1; dx = 0.6; dy = 0.6; dz = 0.3; }
+          const f = REP / (d2 + 900);
+          a.vx += dx * f; a.vy += dy * f; a.vz += dz * f;
+          b.vx -= dx * f; b.vy -= dy * f; b.vz -= dz * f;
+        }
+      }
+      for (let e = 0; e < edges.length; e++) {
+        const a = P[edges[e][0]], b = P[edges[e][1]];
+        const dx = b.x - a.x, dy = b.y - a.y, dz = b.z - a.z;
+        const d = Math.sqrt(dx * dx + dy * dy + dz * dz) || 1;
+        const f = (d - LEN) * SPRING / d;
+        a.vx += dx * f; a.vy += dy * f; a.vz += dz * f;
+        b.vx -= dx * f; b.vy -= dy * f; b.vz -= dz * f;
+      }
+      for (let i = 0; i < n; i++) {
+        const a = P[i];
+        a.vx -= a.x * GRAV; a.vy -= a.y * GRAV; a.vz -= a.z * GRAV;
+        a.vx *= DAMP; a.vy *= DAMP; a.vz *= DAMP;
+        a.x += a.vx; a.y += a.vy; a.z += a.vz;
+      }
     }
-    O.classes.forEach((c) => { if (!d.has(c.id)) { d.set(c.id, 6); par.set(c.id, null); order.push(c.id); } });
-    const kids = {}; O.classes.forEach((c) => { kids[c.id] = []; });
-    O.classes.forEach((c) => { const p = par.get(c.id); if (p) kids[p].push(c.id); });
-    const leaves = {};
-    const count = (id) => {
-      const ks = kids[id] || [];
-      if (!ks.length) { leaves[id] = 1; return 1; }
-      const n = ks.reduce((s, k) => s + count(k), 0);
-      leaves[id] = n; return n;
-    };
-    count(root);
-    const maxD = Math.max.apply(null, O.classes.map((c) => d.get(c.id) || 0));
-    const R = [0, 215, 425, 620, 790, 930, 1010, 1070];
+    const radii = P.map((q) => Math.sqrt(q.x * q.x + q.y * q.y + q.z * q.z)).sort((a, b) => a - b);
+    const p90 = radii[Math.floor(radii.length * 0.92)] || 1;
+    const maxR = p90 * 1.12;
     const pos = {};
-    const place = (id, a0, a1) => {
-      const dd = d.get(id) || 0; const a = (a0 + a1) / 2; const r = R[Math.min(dd, R.length - 1)];
-      pos[id] = { x: Math.cos(a) * r, y: dd * 112 - (maxD * 112) / 2 + 16, z: Math.sin(a) * r, d: dd };
-      const ks = kids[id] || []; const total = leaves[id] || 1; let cur = a0;
-      ks.forEach((k) => { const w = ((leaves[k] || 1) / total) * (a1 - a0); place(k, cur, cur + w); cur += w; });
-    };
-    place(root, 0, Math.PI * 2);
+    ids.forEach((id, i) => {
+      const q = P[i];
+      const rr0 = Math.sqrt(q.x * q.x + q.y * q.y + q.z * q.z) || 1;
+      const sc = rr0 > maxR ? maxR / rr0 : 1 / maxR;
+      const x = q.x * sc, y = q.y * sc, z = q.z * sc;
+      pos[id] = { x: x, y: y, z: z, r: Math.sqrt(x * x + y * y + z * z) };
+    });
+    const order = ids.slice().sort((a, b) => pos[a].r - pos[b].r);
     const seq = {}; order.forEach((id, i) => { seq[id] = i; });
-    const treeEdges = [];
-    O.relations.forEach((r0, i) => { if (par.get(r0.t) === r0.s || par.get(r0.s) === r0.t) treeEdges.push(i); });
-    ontoTree = { pos, root, maxD, order, seq, treeEdges: new Set(treeEdges), ids: O.classes.map((c) => c.id) };
-    return ontoTree;
+    const hub = ids.slice().sort((a, b) => deg[b] - deg[a]).slice(0, 12);
+    ontoCloud = { pos, root: 'vacancy', maxR: 1, order, seq, deg, hub, hubSet: new Set(hub), ids };
+    return ontoCloud;
   }
   function rot3(x, y, z, yaw, pitch) {
     const cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch);
@@ -163,17 +192,17 @@
     const selId = sel ? sel.id : '';
     const near = new Set();
     if (sel) O.relations.forEach((r0) => { if (r0.s === sel.id) near.add(r0.t); if (r0.t === sel.id) near.add(r0.s); });
-    const T = buildOntoTree();
+    const T = buildOntoCloud();
     const reveal = isFinite(ANIM.onto.k) ? ANIM.onto.k : Infinity;
     const vis = (id) => reveal === Infinity || (T.seq[id] || 0) < reveal;
     const fit = mode === '3D'
-      ? (Math.min(cw, ch) / 1800) * VIEW.onto.zoom
-      : (Math.min(cw, ch) / 1980) * VIEW.onto.zoom;
+      ? (Math.min(cw, ch) * 0.60) * VIEW.onto.zoom
+      : (Math.min(cw, ch) * 0.62) * VIEW.onto.zoom;
     const project = (id) => {
       const p = T.pos[id]; if (!p) return null;
       if (mode === '2D') return { x: cw / 2 + p.x * fit + VIEW.onto2d.panX, y: ch / 2 + p.z * fit + VIEW.onto2d.panY, z: 0, k: 1 };
       const r = rot3(p.x, p.y, p.z, VIEW.onto.yaw, VIEW.onto.pitch);
-      const k = 1 - (r[2] / 900) * 0.16;
+      const k = 1 - r[2] * 0.14;
       return { x: cw / 2 + r[0] * fit * k, y: ch / 2 + r[1] * fit * k, z: r[2], k };
     };
     const proj = {};
@@ -184,10 +213,10 @@
       const a = proj[r0.s], b = proj[r0.t]; if (!a || !b) return;
       const touches = sel && (r0.s === sel.id || r0.t === sel.id);
       const dim = layerF !== 'all' && (clsById[r0.s] || {}).layer !== layerF && (clsById[r0.t] || {}).layer !== layerF;
-      const isTree = T.treeEdges.has(i);
-      ctx.strokeStyle = touches ? col.accent : col.line;
-      ctx.lineWidth = touches ? 1.4 : (isTree ? 0.9 : 0.65);
-      ctx.globalAlpha = touches ? 0.9 : (dim ? 0.05 : (isTree ? 0.5 : 0.24));
+      const isTree = false;
+      ctx.strokeStyle = touches ? col.accent : col.muted;
+      ctx.lineWidth = touches ? 1.4 : (isTree ? 1 : 0.8);
+      ctx.globalAlpha = touches ? 0.95 : (dim ? 0.05 : (isTree ? 0.42 : 0.3));
       ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
     });
     ctx.globalAlpha = 1;
@@ -197,16 +226,29 @@
       const c = it.c, q = it.q; if (!q) return;
       const isSel = c.id === selId; const isNear = near.has(c.id);
       const dim = layerF !== 'all' && c.layer !== layerF && !isSel && !isNear;
-      const baseR = c.id === T.root ? 5.2 : 4;
+      const baseR = 2.7 + Math.min(4.6, (T.deg[c.id] || 1) * 0.42);
       const rr = mode === '3D' ? Math.max(1.8, baseR * q.k * (0.9 + (VIEW.onto.zoom - 0.7) * 0.3)) : Math.max(2.2, baseR * (0.55 + VIEW.onto.zoom * 0.45));
       ctx.globalAlpha = dim ? 0.16 : 1;
       ctx.beginPath(); ctx.arc(q.x, q.y, isSel ? rr + 2 : rr, 0, Math.PI * 2);
       ctx.fillStyle = isSel ? col.accent : (LAYER_COLORS[c.layer] || '#8A93A3'); ctx.fill();
-      if (isSel || isNear || c.id === T.root) { ctx.strokeStyle = isSel ? col.accent : col.ink; ctx.lineWidth = isSel ? 1.6 : 0.7; ctx.stroke(); }
+      if (isSel || isNear) { ctx.strokeStyle = isSel ? col.accent : col.ink; ctx.lineWidth = isSel ? 1.6 : 0.7; ctx.stroke(); }
       if (cv.__hover === c.id) { ctx.strokeStyle = col.accent; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.arc(q.x, q.y, rr + 3.4, 0, Math.PI * 2); ctx.stroke(); }
     });
     ctx.globalAlpha = 1;
     /* подписи */
+    if (!labelsAll) {
+      ctx.font = '500 9px Onest, system-ui, sans-serif';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      items.forEach((it) => {
+        if (!it.q || !T.hubSet.has(it.c.id)) return;
+        const dim = layerF !== 'all' && it.c.layer !== layerF;
+        ctx.globalAlpha = dim ? 0.15 : 0.8;
+        ctx.lineWidth = 2.4; ctx.strokeStyle = col.surface; ctx.lineJoin = 'round';
+        const txt = it.c.name.length > 20 ? it.c.name.slice(0, 19) + '…' : it.c.name;
+        ctx.strokeText(txt, it.q.x, it.q.y - 9); ctx.fillStyle = col.muted; ctx.fillText(txt, it.q.x, it.q.y - 9);
+      });
+      ctx.globalAlpha = 1;
+    }
     if (labelsAll) {
       ctx.font = '500 8px Onest, system-ui, sans-serif';
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
@@ -223,7 +265,7 @@
     items.forEach((it) => {
       const c = it.c; const q = it.q;
       if (!q) return;
-      if (!(cv.__hover === c.id || (sel && c.id === selId) || c.id === T.root)) return;
+      if (!(cv.__hover === c.id || (sel && c.id === selId))) return;
       const txt = c.name.length > 32 ? c.name.slice(0, 31) + '…' : c.name;
       canvasLabel(ctx, txt, q.x, q.y + 11, col.surface, col.accent, col.ink);
     });
@@ -499,8 +541,8 @@
         <div><h1>Память компании</h1><p>${fmtN(v.total)} записей: ${v.semantic} семантических · ${fmtN(v.episodic)} эпизодических · ${v.topics} тем · ${M.meta.start.slice(8, 10)}.${M.meta.start.slice(5, 7)}–${M.meta.end.slice(8, 10)}.${M.meta.end.slice(5, 7)}.2026</p></div>
         <div class="cw-head-r">
           <span class="cw-chip" style="cursor:default">${ic('memory', 13)} Записей: <b>${fmtN(v.total)}</b></span>
-          <button class="cw-btn ghost sm" data-csv="hrFeed">${ic('download', 13)} Экспорт CSV</button>
-          <button class="cw-btn primary sm" data-set="hr.sheet=ai">${ic('sparkle', 13)} Спросить ассистента</button>
+          <button class="cw-btn ghost sm" data-csv="${view === 'Выводы' ? 'hrConclusions' : 'hrFeed'}">${ic('download', 13)} Экспорт CSV</button>
+          <button class="cw-btn ghost sm" data-nav="hr/process">${ic('flow', 13)} Процессы</button>
         </div>
       </div>`;
     let filters = '', kpis = '', grid = '';
@@ -511,7 +553,7 @@
           ${W.filter('Период', st().period, 'hr.period')}
           ${W.filter('Этап', L.stage === 'Все' ? 'Все' : L.stage, 'hr.memStage')}
           ${W.filter('Тип события', L.type, 'hr.memType')}
-          ${((st().memStage || 'Все') !== 'Все' || (st().memType || 'Все') !== 'Все' || (st().memTopic || 'all') !== 'all') ? `<button class="cw-btn ghost sm" data-act="memClearFilters" title="Сбросить фильтры ленты">${ic('x', 12)} Сбросить фильтр</button>` : ''}
+          ${((st().memStage || 'Все') !== 'Все' || (st().memType || 'Все') !== 'Все') ? `<button class="cw-btn ghost sm" data-act="memClearFilters" title="Сбросить фильтры ленты">${ic('x', 12)} Сбросить фильтр</button>` : ''}
           <div class="sp"></div>
           ${W.seg(['Лента', 'Дерево', 'Выводы'], view, 'hr.memView')}
         </div>`;
@@ -542,8 +584,10 @@
           <div class="sp"></div>
           <span class="cw-note" style="align-self:center">2D/3D · рост · подписи · вращение · сброс — на панели графа</span>
         </div>`;
+      const scopeV = st().memScope || 'Все', topicV = st().memTopic || 'all';
+      const shown = M.nodes.filter((n) => n.id !== 'root' && !/^tp:/.test(n.id) && (scopeV === 'Все' || (scopeV === 'Семантика' ? n.kind !== 'событие' : n.kind === 'событие')) && (topicV === 'all' || n.topic === topicV)).length;
       kpis = `<div class="cw-kpis k4">
-        ${W.kpi('Записей', fmtN(v.total), '', 'семантика + эпизоды')}
+        ${W.kpi('На графике', fmtN(shown), '', 'записей после фильтров: ' + scopeV.toLowerCase() + (topicV === 'all' ? '' : ', тема'))}
         ${W.kpi('Семантических', String(v.semantic), '', 'сущности, факты, правила, решения')}
         ${W.kpi('Эпизодических', fmtN(v.episodic), '', 'события журнала найма')}
         ${W.kpi('Тем', String(v.topics), '', 'ветвей дерева памяти')}

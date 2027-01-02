@@ -131,6 +131,7 @@
       '<div class="cw-head-r">' +
         '<span class="cw-chip" style="cursor:default">' + ic('flow', 13) + ' Операций: <b>' + k.activities + '</b></span>' +
         '<button class="cw-btn ghost sm" data-nav="hr/ontology">' + ic('ontology', 13) + ' Онтология</button>' +
+        '<button class="cw-btn ghost sm" data-csv="hrProcess">' + ic('download', 13) + ' CSV узких мест</button>' +
         '<button class="cw-btn primary sm" data-nav="hr/memory">' + ic('memory', 13) + ' Выводы</button>' +
       '</div></div>';
     const filters = '<div class="cw-filters">' +
