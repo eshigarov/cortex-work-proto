@@ -32,6 +32,8 @@ mc:Layer_analytics a owl:Class ; rdfs:label "Метрики и риски"@ru ; 
 
 mc:Layer_asu a owl:Class ; rdfs:label "Управление и ИИ"@ru ; rdfs:comment "События, память, модели, агент, уроки, интеграции и источники данных."@ru .
 
+mc:Layer_process a owl:Class ; rdfs:label "Процессы"@ru ; rdfs:comment "Процесс как объект: операции, переходы, SLA, ожидания, очереди, возвраты, варианты маршрута, узкие места, системы и ресурсы."@ru .
+
 mc:standard a owl:Class ; rdfs:label "Стандарт"@ru ; rdfs:comment "Внешняя нормативная основа: HR Open Standards (HR-XML), ESCO, O*NET/SOC, ISO 30414, Schema.org (JobPosting, Person), GDPR/152-ФЗ, W3C OWL 2/SHACL/PROV-O."@ru ; mc:layer "base" ; mc:kind "категория" .
 
 mc:standard_code a owl:DatatypeProperty ; rdfs:label "code"@ru ; rdfs:domain mc:standard ; rdfs:range xsd:string .
@@ -650,6 +652,136 @@ mc:datasource_name a owl:DatatypeProperty ; rdfs:label "name"@ru ; rdfs:domain m
 
 mc:datasource_kind a owl:DatatypeProperty ; rdfs:label "kind"@ru ; rdfs:domain mc:datasource ; rdfs:range xsd:string .
 
+mc:process a owl:Class ; rdfs:label "Процесс"@ru ; rdfs:comment "Процесс компании как объект: вход, выход, владелец, границы, SLA."@ru ; mc:layer "process" ; mc:kind "сущность" .
+
+mc:process_name a owl:DatatypeProperty ; rdfs:label "name"@ru ; rdfs:domain mc:process ; rdfs:range xsd:string .
+
+mc:process_owner a owl:DatatypeProperty ; rdfs:label "owner"@ru ; rdfs:domain mc:process ; rdfs:range xsd:string .
+
+mc:process_trigger a owl:DatatypeProperty ; rdfs:label "trigger"@ru ; rdfs:domain mc:process ; rdfs:range xsd:string .
+
+mc:process_outcome a owl:DatatypeProperty ; rdfs:label "outcome"@ru ; rdfs:domain mc:process ; rdfs:range xsd:string .
+
+mc:activity a owl:Class ; rdfs:label "Операция процесса"@ru ; rdfs:comment "Шаг процесса: код, название, тип (человек/система/решение/контроль), SLA."@ru ; mc:layer "process" ; mc:kind "этап" .
+
+mc:activity_code a owl:DatatypeProperty ; rdfs:label "code"@ru ; rdfs:domain mc:activity ; rdfs:range xsd:string .
+
+mc:activity_label a owl:DatatypeProperty ; rdfs:label "label"@ru ; rdfs:domain mc:activity ; rdfs:range xsd:string .
+
+mc:activity_kind a owl:DatatypeProperty ; rdfs:label "kind"@ru ; rdfs:domain mc:activity ; rdfs:range xsd:string .
+
+mc:activity_slaHours a owl:DatatypeProperty ; rdfs:label "slaHours"@ru ; rdfs:domain mc:activity ; rdfs:range xsd:string .
+
+mc:transition a owl:Class ; rdfs:label "Переход"@ru ; rdfs:comment "Ребро процесса: от операции к операции, поток и среднее ожидание."@ru ; mc:layer "process" ; mc:kind "связь" .
+
+mc:transition_from a owl:DatatypeProperty ; rdfs:label "from"@ru ; rdfs:domain mc:transition ; rdfs:range xsd:string .
+
+mc:transition_to a owl:DatatypeProperty ; rdfs:label "to"@ru ; rdfs:domain mc:transition ; rdfs:range xsd:string .
+
+mc:transition_count a owl:DatatypeProperty ; rdfs:label "count"@ru ; rdfs:domain mc:transition ; rdfs:range xsd:string .
+
+mc:case a owl:Class ; rdfs:label "Экземпляр процесса"@ru ; rdfs:comment "Кейс: кандидат на вакансии (или открытие вакансии)."@ru ; mc:layer "process" ; mc:kind "сущность" .
+
+mc:case_caseId a owl:DatatypeProperty ; rdfs:label "caseId"@ru ; rdfs:domain mc:case ; rdfs:range xsd:string .
+
+mc:case_start a owl:DatatypeProperty ; rdfs:label "start"@ru ; rdfs:domain mc:case ; rdfs:range xsd:string .
+
+mc:case_end a owl:DatatypeProperty ; rdfs:label "end"@ru ; rdfs:domain mc:case ; rdfs:range xsd:string .
+
+mc:case_outcome a owl:DatatypeProperty ; rdfs:label "outcome"@ru ; rdfs:domain mc:case ; rdfs:range xsd:string .
+
+mc:event a owl:Class ; rdfs:label "Событие журнала"@ru ; rdfs:comment "Запись журнала: активность, метка времени, длительность, ресурс, система."@ru ; mc:layer "process" ; mc:kind "событие" .
+
+mc:event_ts a owl:DatatypeProperty ; rdfs:label "ts"@ru ; rdfs:domain mc:event ; rdfs:range xsd:string .
+
+mc:event_durH a owl:DatatypeProperty ; rdfs:label "durH"@ru ; rdfs:domain mc:event ; rdfs:range xsd:string .
+
+mc:event_resource a owl:DatatypeProperty ; rdfs:label "resource"@ru ; rdfs:domain mc:event ; rdfs:range xsd:string .
+
+mc:wait a owl:Class ; rdfs:label "Ожидание"@ru ; rdfs:comment "Разрыв между операциями: очередь и простой кейса."@ru ; mc:layer "process" ; mc:kind "показатель" .
+
+mc:wait_queueLen a owl:DatatypeProperty ; rdfs:label "queueLen"@ru ; rdfs:domain mc:wait ; rdfs:range xsd:string .
+
+mc:wait_avgWaitH a owl:DatatypeProperty ; rdfs:label "avgWaitH"@ru ; rdfs:domain mc:wait ; rdfs:range xsd:string .
+
+mc:rework a owl:Class ; rdfs:label "Возврат / переделка"@ru ; rdfs:comment "Повтор операции: возврат на скрининг, переназначение интервью, пересогласование вилки."@ru ; mc:layer "process" ; mc:kind "показатель" .
+
+mc:rework_share a owl:DatatypeProperty ; rdfs:label "share"@ru ; rdfs:domain mc:rework ; rdfs:range xsd:string .
+
+mc:rework_target a owl:DatatypeProperty ; rdfs:label "target"@ru ; rdfs:domain mc:rework ; rdfs:range xsd:string .
+
+mc:gateway a owl:Class ; rdfs:label "Развилка"@ru ; rdfs:comment "Точка ветвления маршрута: пройден/отказ, комитет или нет."@ru ; mc:layer "process" ; mc:kind "категория" .
+
+mc:gateway_condition a owl:DatatypeProperty ; rdfs:label "condition"@ru ; rdfs:domain mc:gateway ; rdfs:range xsd:string .
+
+mc:queue a owl:Class ; rdfs:label "Очередь"@ru ; rdfs:comment "Скопление кейсов перед операцией."@ru ; mc:layer "process" ; mc:kind "показатель" .
+
+mc:queue_avgItems a owl:DatatypeProperty ; rdfs:label "avgItems"@ru ; rdfs:domain mc:queue ; rdfs:range xsd:string .
+
+mc:queue_maxItems a owl:DatatypeProperty ; rdfs:label "maxItems"@ru ; rdfs:domain mc:queue ; rdfs:range xsd:string .
+
+mc:bottleneck a owl:Class ; rdfs:label "Узкое место"@ru ; rdfs:comment "Операция, где кейсы ждут дольше SLA и создаётся основной срок."@ru ; mc:layer "process" ; mc:kind "показатель" .
+
+mc:bottleneck_rank a owl:DatatypeProperty ; rdfs:label "rank"@ru ; rdfs:domain mc:bottleneck ; rdfs:range xsd:string .
+
+mc:bottleneck_avgWaitH a owl:DatatypeProperty ; rdfs:label "avgWaitH"@ru ; rdfs:domain mc:bottleneck ; rdfs:range xsd:string .
+
+mc:bottleneck_slaViolShare a owl:DatatypeProperty ; rdfs:label "slaViolShare"@ru ; rdfs:domain mc:bottleneck ; rdfs:range xsd:string .
+
+mc:bottleneck_impact a owl:DatatypeProperty ; rdfs:label "impact"@ru ; rdfs:domain mc:bottleneck ; rdfs:range xsd:string .
+
+mc:variant a owl:Class ; rdfs:label "Вариант маршрута"@ru ; rdfs:comment "Типовой маршрут кейса (trace) и его доля."@ru ; mc:layer "process" ; mc:kind "категория" .
+
+mc:variant_trace a owl:DatatypeProperty ; rdfs:label "trace"@ru ; rdfs:domain mc:variant ; rdfs:range xsd:string .
+
+mc:variant_share a owl:DatatypeProperty ; rdfs:label "share"@ru ; rdfs:domain mc:variant ; rdfs:range xsd:string .
+
+mc:system a owl:Class ; rdfs:label "Информационная система"@ru ; rdfs:comment "ATS, ERP, HRIS, календарь, e-mail — где выполняется операция."@ru ; mc:layer "process" ; mc:kind "сущность" .
+
+mc:system_name a owl:DatatypeProperty ; rdfs:label "name"@ru ; rdfs:domain mc:system ; rdfs:range xsd:string .
+
+mc:system_class a owl:DatatypeProperty ; rdfs:label "class"@ru ; rdfs:domain mc:system ; rdfs:range xsd:string .
+
+mc:resource a owl:Class ; rdfs:label "Ресурс процесса"@ru ; rdfs:comment "Исполнитель операции: рекрутер, нанимающий, интервьюер, комитет."@ru ; mc:layer "process" ; mc:kind "человек" .
+
+mc:resource_name a owl:DatatypeProperty ; rdfs:label "name"@ru ; rdfs:domain mc:resource ; rdfs:range xsd:string .
+
+mc:resource_role a owl:DatatypeProperty ; rdfs:label "role"@ru ; rdfs:domain mc:resource ; rdfs:range xsd:string .
+
+mc:resource_load a owl:DatatypeProperty ; rdfs:label "load"@ru ; rdfs:domain mc:resource ; rdfs:range xsd:string .
+
+mc:processmetric a owl:Class ; rdfs:label "Метрика процесса"@ru ; rdfs:comment "KPI процесса: lead time, wait time, touch time, rework, throughput."@ru ; mc:layer "process" ; mc:kind "показатель" .
+
+mc:processmetric_name a owl:DatatypeProperty ; rdfs:label "name"@ru ; rdfs:domain mc:processmetric ; rdfs:range xsd:string .
+
+mc:processmetric_value a owl:DatatypeProperty ; rdfs:label "value"@ru ; rdfs:domain mc:processmetric ; rdfs:range xsd:string .
+
+mc:processmetric_unit a owl:DatatypeProperty ; rdfs:label "unit"@ru ; rdfs:domain mc:processmetric ; rdfs:range xsd:string .
+
+mc:throughput a owl:Class ; rdfs:label "Пропускная способность"@ru ; rdfs:comment "Число кейсов на выходе операции за период."@ru ; mc:layer "process" ; mc:kind "показатель" .
+
+mc:throughput_perWeek a owl:DatatypeProperty ; rdfs:label "perWeek"@ru ; rdfs:domain mc:throughput ; rdfs:range xsd:string .
+
+mc:leadtime a owl:Class ; rdfs:label "Время выполнения"@ru ; rdfs:comment "Полное время кейса от отклика до выхода на работу."@ru ; mc:layer "process" ; mc:kind "показатель" .
+
+mc:leadtime_days a owl:DatatypeProperty ; rdfs:label "days"@ru ; rdfs:domain mc:leadtime ; rdfs:range xsd:string .
+
+mc:waitingtime a owl:Class ; rdfs:label "Время ожидания"@ru ; rdfs:comment "Суммарное ожидание кейса в очередях."@ru ; mc:layer "process" ; mc:kind "показатель" .
+
+mc:waitingtime_hours a owl:DatatypeProperty ; rdfs:label "hours"@ru ; rdfs:domain mc:waitingtime ; rdfs:range xsd:string .
+
+mc:touchtime a owl:Class ; rdfs:label "Полезное время"@ru ; rdfs:comment "Суммарная длительность операций, где кейс реально обрабатывают."@ru ; mc:layer "process" ; mc:kind "показатель" .
+
+mc:touchtime_hours a owl:DatatypeProperty ; rdfs:label "hours"@ru ; rdfs:domain mc:touchtime ; rdfs:range xsd:string .
+
+mc:automation a owl:Class ; rdfs:label "Автоматизация"@ru ; rdfs:comment "Доля операций, выполняемых системой без человека."@ru ; mc:layer "process" ; mc:kind "показатель" .
+
+mc:automation_share a owl:DatatypeProperty ; rdfs:label "share"@ru ; rdfs:domain mc:automation ; rdfs:range xsd:string .
+
+mc:controlpoint a owl:Class ; rdfs:label "Контрольная точка"@ru ; rdfs:comment "Проверка или согласование внутри процесса (бюджет, комитет, испытательный срок)."@ru ; mc:layer "process" ; mc:kind "правило" .
+
+mc:controlpoint_check a owl:DatatypeProperty ; rdfs:label "check"@ru ; rdfs:domain mc:controlpoint ; rdfs:range xsd:string .
+
 mc:rel_standard_policy_0 a owl:ObjectProperty ; rdfs:label "задаёт"@ru ; rdfs:domain mc:standard ; rdfs:range mc:policy ; mc:card "1..N" .
 
 mc:rel_policy_doc_1 a owl:ObjectProperty ; rdfs:label "оформляется как"@ru ; rdfs:domain mc:policy ; rdfs:range mc:doc ; mc:card "1..N" .
@@ -991,3 +1123,65 @@ mc:rel_datasource_event_168 a owl:ObjectProperty ; rdfs:label "поставля�
 mc:rel_decision_lesson_169 a owl:ObjectProperty ; rdfs:label "формирует"@ru ; rdfs:domain mc:decision ; rdfs:range mc:lesson ; mc:card "0..N" .
 
 mc:rel_policy_memoryrecord_170 a owl:ObjectProperty ; rdfs:label "подтверждается"@ru ; rdfs:domain mc:policy ; rdfs:range mc:memoryrecord ; mc:card "0..N" .
+
+mc:rel_process_activity_171 a owl:ObjectProperty ; rdfs:label "содержит"@ru ; rdfs:domain mc:process ; rdfs:range mc:activity ; mc:card "1..N" .
+
+mc:rel_activity_role_172 a owl:ObjectProperty ; rdfs:label "исполняет"@ru ; rdfs:domain mc:activity ; rdfs:range mc:role ; mc:card "0..1" .
+
+mc:rel_activity_system_173 a owl:ObjectProperty ; rdfs:label "выполняется в"@ru ; rdfs:domain mc:activity ; rdfs:range mc:system ; mc:card "0..1" .
+
+mc:rel_activity_sla_174 a owl:ObjectProperty ; rdfs:label "имеет норматив"@ru ; rdfs:domain mc:activity ; rdfs:range mc:sla ; mc:card "0..1" .
+
+mc:rel_transition_activity_175 a owl:ObjectProperty ; rdfs:label "из"@ru ; rdfs:domain mc:transition ; rdfs:range mc:activity ; mc:card "1..1" .
+
+mc:rel_transition_activity_176 a owl:ObjectProperty ; rdfs:label "в"@ru ; rdfs:domain mc:transition ; rdfs:range mc:activity ; mc:card "1..1" .
+
+mc:rel_case_process_177 a owl:ObjectProperty ; rdfs:label "экземпляр"@ru ; rdfs:domain mc:case ; rdfs:range mc:process ; mc:card "N..1" .
+
+mc:rel_case_variant_178 a owl:ObjectProperty ; rdfs:label "идёт по"@ru ; rdfs:domain mc:case ; rdfs:range mc:variant ; mc:card "0..1" .
+
+mc:rel_event_activity_179 a owl:ObjectProperty ; rdfs:label "фиксирует"@ru ; rdfs:domain mc:event ; rdfs:range mc:activity ; mc:card "N..1" .
+
+mc:rel_event_case_180 a owl:ObjectProperty ; rdfs:label "принадлежит"@ru ; rdfs:domain mc:event ; rdfs:range mc:case ; mc:card "N..1" .
+
+mc:rel_event_resource_181 a owl:ObjectProperty ; rdfs:label "выполняет"@ru ; rdfs:domain mc:event ; rdfs:range mc:resource ; mc:card "0..1" .
+
+mc:rel_wait_activity_182 a owl:ObjectProperty ; rdfs:label "перед"@ru ; rdfs:domain mc:wait ; rdfs:range mc:activity ; mc:card "0..1" .
+
+mc:rel_bottleneck_activity_183 a owl:ObjectProperty ; rdfs:label "характеризует"@ru ; rdfs:domain mc:bottleneck ; rdfs:range mc:activity ; mc:card "N..1" .
+
+mc:rel_bottleneck_wait_184 a owl:ObjectProperty ; rdfs:label "измеряется"@ru ; rdfs:domain mc:bottleneck ; rdfs:range mc:wait ; mc:card "0..1" .
+
+mc:rel_bottleneck_rework_185 a owl:ObjectProperty ; rdfs:label "включает"@ru ; rdfs:domain mc:bottleneck ; rdfs:range mc:rework ; mc:card "0..0" .
+
+mc:rel_rework_activity_186 a owl:ObjectProperty ; rdfs:label "возвращает в"@ru ; rdfs:domain mc:rework ; rdfs:range mc:activity ; mc:card "N..1" .
+
+mc:rel_gateway_transition_187 a owl:ObjectProperty ; rdfs:label "управляет"@ru ; rdfs:domain mc:gateway ; rdfs:range mc:transition ; mc:card "0..N" .
+
+mc:rel_queue_activity_188 a owl:ObjectProperty ; rdfs:label "накапливается перед"@ru ; rdfs:domain mc:queue ; rdfs:range mc:activity ; mc:card "0..1" .
+
+mc:rel_processmetric_metric_189 a owl:ObjectProperty ; rdfs:label "вид"@ru ; rdfs:domain mc:processmetric ; rdfs:range mc:metric ; mc:card "0..1" .
+
+mc:rel_throughput_activity_190 a owl:ObjectProperty ; rdfs:label "на выходе"@ru ; rdfs:domain mc:throughput ; rdfs:range mc:activity ; mc:card "0..1" .
+
+mc:rel_leadtime_case_191 a owl:ObjectProperty ; rdfs:label "измеряет"@ru ; rdfs:domain mc:leadtime ; rdfs:range mc:case ; mc:card "0..N" .
+
+mc:rel_waitingtime_wait_192 a owl:ObjectProperty ; rdfs:label "суммирует"@ru ; rdfs:domain mc:waitingtime ; rdfs:range mc:wait ; mc:card "0..N" .
+
+mc:rel_touchtime_event_193 a owl:ObjectProperty ; rdfs:label "суммирует"@ru ; rdfs:domain mc:touchtime ; rdfs:range mc:event ; mc:card "0..N" .
+
+mc:rel_automation_activity_194 a owl:ObjectProperty ; rdfs:label "оценивает"@ru ; rdfs:domain mc:automation ; rdfs:range mc:activity ; mc:card "0..N" .
+
+mc:rel_controlpoint_activity_195 a owl:ObjectProperty ; rdfs:label "контролирует"@ru ; rdfs:domain mc:controlpoint ; rdfs:range mc:activity ; mc:card "0..N" .
+
+mc:rel_agent_bottleneck_196 a owl:ObjectProperty ; rdfs:label "находит"@ru ; rdfs:domain mc:agent ; rdfs:range mc:bottleneck ; mc:card "0..N" .
+
+mc:rel_bottleneck_memoryrecord_197 a owl:ObjectProperty ; rdfs:label "подтверждается"@ru ; rdfs:domain mc:bottleneck ; rdfs:range mc:memoryrecord ; mc:card "0..N" .
+
+mc:rel_process_dept_198 a owl:ObjectProperty ; rdfs:label "владелец"@ru ; rdfs:domain mc:process ; rdfs:range mc:dept ; mc:card "0..1" .
+
+mc:rel_activity_doc_199 a owl:ObjectProperty ; rdfs:label "регламентируется"@ru ; rdfs:domain mc:activity ; rdfs:range mc:doc ; mc:card "0..0" .
+
+mc:rel_process_processmetric_200 a owl:ObjectProperty ; rdfs:label "измеряется"@ru ; rdfs:domain mc:process ; rdfs:range mc:processmetric ; mc:card "1..N" .
+
+mc:rel_variant_transition_201 a owl:ObjectProperty ; rdfs:label "состоит из"@ru ; rdfs:domain mc:variant ; rdfs:range mc:transition ; mc:card "0..N" .

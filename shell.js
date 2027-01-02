@@ -27,6 +27,7 @@ window.W = (function () {
     { id: 'interviews', i: 'ppr', t: 'Интервью' },
     { id: 'ontology', i: 'ontology', t: 'Онтология найма', sec: 'Знания' },
     { id: 'memory', i: 'memory', t: 'Память компании' },
+    { id: 'process', i: 'flow', t: 'Процессы · process mining' },
     { id: 'overview', i: 'sparkle', t: 'ИИ-агент', dot: true, sec: 'Помощник' }
   ];
   const RAIL_DEALER = [

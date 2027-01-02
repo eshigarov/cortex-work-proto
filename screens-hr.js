@@ -12,7 +12,8 @@ window.SCREENS = window.SCREENS || {};
     { label: 'Вакансии', c: H.vacancies.length, nav: 'vacancies', on: active === 'vacancies' },
     { label: 'Интервью', c: H.interviews.length, nav: 'interviews', on: active === 'interviews' },
     { label: 'Онтология', nav: 'ontology', on: active === 'ontology' },
-    { label: 'Память', nav: 'memory', on: active === 'memory' }
+    { label: 'Память', nav: 'memory', on: active === 'memory' },
+    { label: 'Процессы', nav: 'process', on: active === 'process' }
   ];
   const TABS = (active) => W.tabs(TAB_ITEMS(active), 'hr', '<span class="dot"></span> обновлено 14:32');
 

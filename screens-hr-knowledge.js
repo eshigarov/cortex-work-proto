@@ -3,8 +3,8 @@
   const H = window.HR_DATA, O = window.HR_ONTO, M = window.HR_MEMORY, W = window.W, ic = window.ic, C = window.Charts, esc = W.esc;
   const st = () => window.ST.hr;
   const F0 = (v) => String(Math.round(v));
-  const LAYER_COLORS = { base: '#8A93A3', org: '#5b9dff', cand: '#38c98f', funnel: '#22d3ee', interview: '#f2a93b', offer: '#e879f9', market: '#a78bfa', analytics: '#ef5350', asu: '#c4b5fd' };
-  const LAYER_SHORT = { base: 'Стандарты', org: 'Организация', cand: 'Кандидаты', funnel: 'Воронка', interview: 'Интервью', offer: 'Оффер', market: 'Рынок', analytics: 'Метрики', asu: 'ИИ · АСУ' };
+  const LAYER_COLORS = { base: '#8A93A3', org: '#5b9dff', cand: '#38c98f', funnel: '#22d3ee', interview: '#f2a93b', offer: '#e879f9', market: '#a78bfa', analytics: '#ef5350', asu: '#c4b5fd', process: '#ff8a4c' };
+  const LAYER_SHORT = { base: 'Стандарты', org: 'Организация', cand: 'Кандидаты', funnel: 'Воронка', interview: 'Интервью', offer: 'Оффер', market: 'Рынок', analytics: 'Метрики', asu: 'ИИ · АСУ', process: 'Процессы' };
   const layerById = (id) => O.layers.find((l) => l.id === id);
   const layerLabel = (id) => (layerById(id) || {}).label || id;
   const clsById = Object.fromEntries(O.classes.map((c) => [c.id, c]));

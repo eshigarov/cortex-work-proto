@@ -20,6 +20,7 @@ LAYERS = [
     ('market', 'Источники и рынок', 'Каналы, кампании, стоимость, конкуренты и зарплатные бенчмарки.'),
     ('analytics', 'Метрики и риски', 'Метрики найма, план, прогноз, риски вакансий, оповещения и отчёты.'),
     ('asu', 'Управление и ИИ', 'События, память, модели, агент, уроки, интеграции и источники данных.'),
+    ('process', 'Процессы', 'Процесс как объект: операции, переходы, SLA, ожидания, очереди, возвраты, варианты маршрута, узкие места, системы и ресурсы.'),
 ]
 
 C = []
@@ -145,6 +146,29 @@ c('lesson', 'asu', 'Урок', 'Извлечённый урок из инцид�
 c('integration', 'asu', 'Интеграция', 'Обмен с hh, 1С, календарём, ERP.', [('system', 'str'), ('direction', 'enum')], 'сущность', 5)
 c('datasource', 'asu', 'Источник данных', 'hh, ATS, календарь, опросы.', [('name', 'str'), ('kind', 'enum')], 'поток', 4)
 
+
+# ---- process (процесс как объект)
+c('process', 'process', 'Процесс', 'Процесс компании как объект: вход, выход, владелец, границы, SLA.', [('name', 'str'), ('owner', 'ref'), ('trigger', 'str'), ('outcome', 'str')], 'сущность', 1)
+c('activity', 'process', 'Операция процесса', 'Шаг процесса: код, название, тип (человек/система/решение/контроль), SLA.', [('code', 'str'), ('label', 'str'), ('kind', 'enum'), ('slaHours', 'int')], 'этап', 14)
+c('transition', 'process', 'Переход', 'Ребро процесса: от операции к операции, поток и среднее ожидание.', [('from', 'ref'), ('to', 'ref'), ('count', 'int')], 'связь', 20)
+c('case', 'process', 'Экземпляр процесса', 'Кейс: кандидат на вакансии (или открытие вакансии).', [('caseId', 'str'), ('start', 'date'), ('end', 'date'), ('outcome', 'str')], 'сущность', 322)
+c('event', 'process', 'Событие журнала', 'Запись журнала: активность, метка времени, длительность, ресурс, система.', [('ts', 'datetime'), ('durH', 'decimal'), ('resource', 'ref')], 'событие', 890)
+c('wait', 'process', 'Ожидание', 'Разрыв между операциями: очередь и простой кейса.', [('queueLen', 'int'), ('avgWaitH', 'decimal')], 'показатель', 8)
+c('rework', 'process', 'Возврат / переделка', 'Повтор операции: возврат на скрининг, переназначение интервью, пересогласование вилки.', [('share', 'decimal'), ('target', 'ref')], 'показатель', 3)
+c('gateway', 'process', 'Развилка', 'Точка ветвления маршрута: пройден/отказ, комитет или нет.', [('condition', 'str')], 'категория', 4)
+c('queue', 'process', 'Очередь', 'Скопление кейсов перед операцией.', [('avgItems', 'decimal'), ('maxItems', 'int')], 'показатель', 5)
+c('bottleneck', 'process', 'Узкое место', 'Операция, где кейсы ждут дольше SLA и создаётся основной срок.', [('rank', 'int'), ('avgWaitH', 'decimal'), ('slaViolShare', 'decimal'), ('impact', 'decimal')], 'показатель', 8)
+c('variant', 'process', 'Вариант маршрута', 'Типовой маршрут кейса (trace) и его доля.', [('trace', 'str'), ('share', 'decimal')], 'категория', 15)
+c('system', 'process', 'Информационная система', 'ATS, ERP, HRIS, календарь, e-mail — где выполняется операция.', [('name', 'str'), ('class', 'enum')], 'сущность', 5)
+c('resource', 'process', 'Ресурс процесса', 'Исполнитель операции: рекрутер, нанимающий, интервьюер, комитет.', [('name', 'str'), ('role', 'enum'), ('load', 'decimal')], 'человек', 12)
+c('processmetric', 'process', 'Метрика процесса', 'KPI процесса: lead time, wait time, touch time, rework, throughput.', [('name', 'str'), ('value', 'decimal'), ('unit', 'str')], 'показатель', 8)
+c('throughput', 'process', 'Пропускная способность', 'Число кейсов на выходе операции за период.', [('perWeek', 'decimal')], 'показатель', 14)
+c('leadtime', 'process', 'Время выполнения', 'Полное время кейса от отклика до выхода на работу.', [('days', 'decimal')], 'показатель', 2)
+c('waitingtime', 'process', 'Время ожидания', 'Суммарное ожидание кейса в очередях.', [('hours', 'decimal')], 'показатель', 1)
+c('touchtime', 'process', 'Полезное время', 'Суммарная длительность операций, где кейс реально обрабатывают.', [('hours', 'decimal')], 'показатель', 1)
+c('automation', 'process', 'Автоматизация', 'Доля операций, выполняемых системой без человека.', [('share', 'decimal')], 'показатель', 1)
+c('controlpoint', 'process', 'Контрольная точка', 'Проверка или согласование внутри процесса (бюджет, комитет, испытательный срок).', [('check', 'str')], 'правило', 4)
+
 # ---------------- relations ----------------
 R = []
 def r(s, t, rel, card='1..N'):
@@ -204,6 +228,20 @@ r('memoryrecord', 'provenance', 'имеет', '1..1'); r('memoryrecord', 'standa
 r('agent', 'memoryrecord', 'читает', '0..N'); r('agent', 'alert', 'выдаёт', '0..N'); r('agent', 'report', 'собирает', '0..N'); r('model', 'scoring', 'лежит в основе', '1..N')
 r('integration', 'datasource', 'подключает', 'N..1'); r('datasource', 'event', 'поставляет', '1..N'); r('decision', 'lesson', 'формирует', '0..N'); r('policy', 'memoryrecord', 'подтверждается', '0..N')
 
+
+# process
+r('process', 'activity', 'содержит', '1..N'); r('activity', 'role', 'исполняет', '0..1'); r('activity', 'system', 'выполняется в', '0..1')
+r('activity', 'sla', 'имеет норматив', '0..1'); r('transition', 'activity', 'из', '1..1'); r('transition', 'activity', 'в', '1..1')
+r('case', 'process', 'экземпляр', 'N..1'); r('case', 'variant', 'идёт по', '0..1'); r('event', 'activity', 'фиксирует', 'N..1')
+r('event', 'case', 'принадлежит', 'N..1'); r('event', 'resource', 'выполняет', '0..1'); r('wait', 'activity', 'перед', '0..1')
+r('bottleneck', 'activity', 'характеризует', 'N..1'); r('bottleneck', 'wait', 'измеряется', '0..1'); r('bottleneck', 'rework', 'включает', '0..0')
+r('rework', 'activity', 'возвращает в', 'N..1'); r('gateway', 'transition', 'управляет', '0..N'); r('queue', 'activity', 'накапливается перед', '0..1')
+r('processmetric', 'metric', 'вид', '0..1'); r('throughput', 'activity', 'на выходе', '0..1'); r('leadtime', 'case', 'измеряет', '0..N')
+r('waitingtime', 'wait', 'суммирует', '0..N'); r('touchtime', 'event', 'суммирует', '0..N'); r('automation', 'activity', 'оценивает', '0..N')
+r('controlpoint', 'activity', 'контролирует', '0..N'); r('agent', 'bottleneck', 'находит', '0..N'); r('bottleneck', 'memoryrecord', 'подтверждается', '0..N')
+r('process', 'dept', 'владелец', '0..1'); r('activity', 'doc', 'регламентируется', '0..0'); r('process', 'processmetric', 'измеряется', '1..N')
+r('variant', 'transition', 'состоит из', '0..N')
+
 # ---------------- instance counts from data ----------------
 counts = {
     'candidate': len(hr['candidates']), 'vacancy': len(hr['vacancies']), 'interview': len(hr['interviews']),
@@ -213,6 +251,7 @@ counts = {
     'role': len({v['title'] for v in hr['vacancies']} | {c['role'] for c in hr['candidates']}), 'hm': len(hr['vacancies']), 'stage': len(hr['stages']),
     'skill': 18, 'question': 12, 'scorecard': 10, 'doc': 5, 'policy': 4, 'consent': len(hr['candidates']), 'employee': 8, 'scoring': len(hr['candidates']),
     'decision': 44, 'test': 9, 'assessment': 8, 'rejection': sum(r['count'] for r in hr['rejections']), 'event': 1000,
+    'process': 1, 'activity': 14, 'transition': 20, 'case': 322, 'bottleneck': 8, 'variant': 15, 'resource': 12, 'system': 5, 'wait': 8, 'rework': 3, 'queue': 5, 'gateway': 4, 'processmetric': 8, 'controlpoint': 4,
 }
 for cl in C:
     if counts.get(cl['id']) is not None:

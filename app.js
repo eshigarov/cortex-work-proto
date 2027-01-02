@@ -12,6 +12,7 @@
       sort: 'score', vacPrio: 'Все', ivStatus: 'Все', ivType: 'Все', memStage: 'Все', memType: 'Все', memPage: 1,
       ontoSel: '', ontoShow: 'Классы', ontoRel: 'Связи', ontoLayer: 'all', ontoMode: '2D', ontoSpin: true, ontoLabelsAll: false,
       memView: 'Лента', memScope: 'Все', memTopic: 'all', memNode: null, memMode: '2D', memSpin: true, memLabelsAll: false,
+      procView: 'Карта', procAct: 'A05', procDept: 'Все',
       segOverview: 'Этапы', segFunnel: 'Кандидаты', selCand: 'C-400',
       sheet: 'ai', sheetCollapsed: false, density: 'Стандарт', widgets: {}, chat: {}
     },
@@ -327,16 +328,29 @@
       return { html: 'Спросите про кассу 12.12, маржу, склад, команду или доставку — отвечу по данным ноября.', kv: '' };
     }
     // HR
-    if (has(['узк', 'теря', 'воронк', 'этап'])) return { html: 'Узкое место — переход «скрининг → интервью»: из 148 скринингов до интервью доходят 64 (43%), теряем 57%.', kv: '<span>скрининг <b>148</b></span><span>интервью <b>64</b></span><span>конверсия <b>43%</b></span>' };
-    if (has(['угроз', 'срыв', 'ваканс'])) { const v = H.vacancies.filter((x) => x.daysOpen > 45).slice().sort((a, b) => b.daysOpen - a.daysOpen); return { html: 'Под угрозой: ' + v.map((x) => esc(x.title) + ' (' + x.daysOpen + ' дн)').join(', ') + '.', kv: '<span>дольше 45 дн <b>' + v.length + '</b></span>' }; }
-    if (has(['сильн', 'лучш', 'топ', 'кто сильнее'])) { const c = H.candidates.slice().sort((a, b) => b.score - a.score)[0]; return { html: 'Сильнее всех — <b>' + esc(c.name) + '</b>, скоринг ' + c.score + ', этап «' + esc(c.stage) + '», ' + esc(c.role) + '.', kv: '<span>скоринг <b>' + c.score + '</b></span><span>этап <b>' + esc(c.stage) + '</b></span><span>вилка <b>' + esc(c.salary) + '</b></span>' }; }
-    if (has(['отказ'])) { const r = H.rejections[0]; return { html: 'Чаще всего отказывают из-за ожиданий по зарплате — ' + r.count + ' из 77, второй мотив — нет отраслевого опыта (18).', kv: '<span>зарплата <b>' + r.count + '</b></span><span>опыт <b>18</b></span>' }; }
-    if (has(['стоит', 'стоим', 'бюджет', 'наём'])) { const cost = H.sources.reduce((s, x) => s + x.cost, 0), hired = H.sources.reduce((s, x) => s + x.hired, 0); return { html: 'Платный найм — ' + Math.round(cost / 1000) + ' тыс ₽ на ' + hired + ' наймов: около ' + Math.round(cost / hired / 1000) + ' тыс ₽ за найм. Агентство — 480 тыс ₽ на 2 найма, реферал — 120 тыс ₽ на 4.', kv: '<span>всего <b>' + Math.round(cost / 1000) + ' тыс ₽</b></span><span>за найм <b>' + Math.round(cost / hired / 1000) + ' тыс ₽</b></span>' }; }
+    const PR = window.HR_PROCESS;
+    const lnk = (label, attr) => '<button class="cw-linkbtn" ' + attr + '>' + label + '</button>';
+    if (PR && has(['процесс', 'узк', 'бутылочн', 'bottleneck', 'сколько жд', 'карта процесса'])) {
+      const bs = PR.bottlenecks;
+      const b0 = bs[0], b1 = bs[1], b2 = bs[2];
+      const html = 'По журналу событий (' + PR.kpis.cases + ' кейсов, ' + PR.kpis.events + ' событий) главное узкое место — <b>' + esc(b0.label) + '</b>: ожидание ' + b0.avgWaitD.toFixed(1) + ' дн при SLA ' + b0.slaH + ' ч, нарушений ' + Math.round(b0.slaViolShare) + '%, сверх SLA ' + Math.round(b0.excessDays) + ' кейсо-дней. Следом: ' + esc(b1.label) + ' (' + b1.avgWaitD.toFixed(1) + ' дн) и ' + esc(b2.label) + ' (' + b2.avgWaitD.toFixed(1) + ' дн). Причина: ' + esc(b0.cause) + '.' +
+        '<div class="cw-anslinks">' + lnk('Открыть карту процесса', 'data-nav="hr/process"') + lnk('Операция: ' + esc((PR.activities.find((a) => a.id === b0.activity) || {}).short || b0.activity), 'data-nav="hr/process" data-set="hr.procAct=' + b0.activity + ';hr.procView=Узкие места"') + lnk('Вывод в памяти', 'data-nav="hr/memory" data-set="hr.memView=Выводы"') + '</div>';
+      return { html, kv: '<span>кейсов <b>' + PR.kpis.cases + '</b></span><span>событий <b>' + PR.kpis.events + '</b></span><span>ожидание <b>' + PR.kpis.waitShare + '%</b></span><span>нарушений SLA <b>' + PR.kpis.slaViol + '%</b></span>' };
+    }
+    if (PR && has(['что делать', 'мероприят', 'рекоменд', 'поднять', 'улучш'])) {
+      const b0 = PR.bottlenecks[0];
+      return { html: 'По узкому месту «' + esc(b0.label) + '»: ' + esc(b0.action) + '. Ожидаемый эффект — снять ' + Math.round(b0.excessDays) + ' кейсо-дней сверх SLA и сократить lead time (сейчас ' + PR.kpis.avgLeadD + ' дн).' +
+        '<div class="cw-anslinks">' + lnk('К узким местам', 'data-nav="hr/process" data-set="hr.procView=Узкие места"') + lnk('Выводы в памяти', 'data-nav="hr/memory" data-set="hr.memView=Выводы"') + '</div>',
+        kv: '<span>операция <b>' + b0.activity + '</b></span><span>ожидание <b>' + b0.avgWaitD.toFixed(1) + ' дн</b></span><span>SLA <b>' + b0.slaH + ' ч</b></span>' };
+    }
+    if (has(['угроз', 'срыв', 'ваканс'])) { const v = H.vacancies.filter((x) => x.daysOpen > 45).slice().sort((a, b) => b.daysOpen - a.daysOpen); return { html: 'Под угрозой: ' + v.map((x) => esc(x.title) + ' (' + x.daysOpen + ' дн)').join(', ') + '.' + '<div class="cw-anslinks">' + lnk('Вакансии', 'data-nav="hr/vacancies"') + lnk('Узкие места процесса', 'data-nav="hr/process" data-set="hr.procView=Узкие места"') + '</div>', kv: '<span>дольше 45 дн <b>' + v.length + '</b></span>' }; }
+    if (has(['сильн', 'лучш', 'топ', 'кто сильнее'])) { const c = H.candidates.slice().sort((a, b) => b.score - a.score)[0]; return { html: 'Сильнее всех — <b>' + esc(c.name) + '</b>, скоринг ' + c.score + ', этап «' + esc(c.stage) + '», ' + esc(c.role) + '.' + '<div class="cw-anslinks">' + lnk('Кандидаты', 'data-nav="hr/candidates" data-set="hr.selCand=' + c.id + '"') + '</div>', kv: '<span>скоринг <b>' + c.score + '</b></span><span>этап <b>' + esc(c.stage) + '</b></span><span>вилка <b>' + esc(c.salary) + '</b></span>' }; }
+    if (has(['отказ'])) { const r = H.rejections[0]; return { html: 'Чаще всего отказывают из-за ожиданий по зарплате — ' + r.count + ' из 77, второй мотив — нет отраслевого опыта (18).' + '<div class="cw-anslinks">' + lnk('Воронка и причины', 'data-nav="hr/funnel"') + lnk('Вывод «вилка ниже рынка»', 'data-nav="hr/memory" data-set="hr.memView=Выводы"') + '</div>', kv: '<span>зарплата <b>' + r.count + '</b></span><span>опыт <b>18</b></span>' }; }
+    if (has(['стоит', 'стоим', 'бюджет', 'наём'])) { const cost = H.sources.reduce((s, x) => s + x.cost, 0), hired = H.sources.reduce((s, x) => s + x.hired, 0); return { html: 'Платный найм — ' + Math.round(cost / 1000) + ' тыс ₽ на ' + hired + ' наймов: около ' + Math.round(cost / hired / 1000) + ' тыс ₽ за найм. Агентство — 480 тыс ₽ на 2 найма, реферал — 120 тыс ₽ на 4.' + '<div class="cw-anslinks">' + lnk('Источники', 'data-nav="hr/funnel"') + '</div>', kv: '<span>всего <b>' + Math.round(cost / 1000) + ' тыс ₽</b></span><span>за найм <b>' + Math.round(cost / hired / 1000) + ' тыс ₽</b></span>' }; }
+    if (has(['как прошли', 'интервь'])) { const pl = H.interviews.filter((x) => x.status === 'запланировано').length, dn = H.interviews.filter((x) => x.status === 'проведено').length, cn = H.interviews.filter((x) => x.status === 'отменено').length; return { html: 'Интервью в периоде: ' + H.interviews.length + ', запланировано ' + pl + ', проведено ' + dn + ', отменено ' + cn + '.' + '<div class="cw-anslinks">' + lnk('Интервью', 'data-nav="hr/interviews"') + lnk('Узкое место «Финал»', 'data-nav="hr/process" data-set="hr.procAct=A08;hr.procView=Узкие места"') + '</div>', kv: '<span>всего <b>' + H.interviews.length + '</b></span><span>отменено <b>' + cn + '</b></span>' }; }
+    if (has(['онтолог'])) return { html: 'Онтология найма: ' + O.classes.length + ' классов, ' + O.instances.length + ' экземпляров, ' + O.links.length + ' связей, ' + O.layers.length + ' слоёв (включая «Процессы»).' + '<div class="cw-anslinks">' + lnk('Онтология', 'data-nav="hr/ontology"') + lnk('Карта процесса', 'data-nav="hr/process"') + '</div>', kv: '<span>классов <b>' + O.classes.length + '</b></span><span>слоёв <b>' + O.layers.length + '</b></span>' };
+    if (has(['памят', 'событ'])) return { html: 'В памяти ' + H.feed.length + ' событий найма: скрининг, отказы, офферы. Плюс 5 выводов-разборов по данным.' + '<div class="cw-anslinks">' + lnk('Память', 'data-nav="hr/memory"') + lnk('Выводы', 'data-nav="hr/memory" data-set="hr.memView=Выводы"') + '</div>', kv: '<span>событий <b>' + H.feed.length + '</b></span>' };
     if (has(['вопрос', 'интервью'])) return { html: 'Вопросы на интервью: 1) опыт похожих задач и масштаб; 2) почему уходит с текущего места; 3) срок выхода и ожидания по вилке; 4) как проверял гипотезы; 5) вопросы к команде.', kv: '<span>4–5 вопросов</span>' };
-    if (has(['как прошли', 'интервь'])) { const pl = H.interviews.filter((x) => x.status === 'запланировано').length, dn = H.interviews.filter((x) => x.status === 'проведено').length; return { html: 'Интервью в периоде: ' + H.interviews.length + ', запланировано ' + pl + ', проведено ' + dn + '.', kv: '<span>всего <b>' + H.interviews.length + '</b></span>' }; }
-    if (has(['онтолог'])) return { html: 'Онтология найма: ' + O.classes.length + ' классов, ' + O.instances.length + ' экземпляров, ' + O.links.length + ' связей. Цепочка: вакансия → этап → кандидат → интервью → оффер → выход.', kv: '<span>классов <b>' + O.classes.length + '</b></span>' };
-    if (has(['памят', 'событ'])) return { html: 'В памяти ' + H.feed.length + ' событий найма: скрининг, отказы, офферы.', kv: '<span>событий <b>' + H.feed.length + '</b></span>' };
-    if (has(['отказ кому', 'кому отказ'])) return { html: 'Кандидаты со скорингом ниже 50 на этапе «отклик»: ' + H.candidates.filter((c) => c.stage === 'отклик' && c.score < 50).map((c) => esc(c.name) + ' (' + c.score + ')').join(', ') + '.', kv: '' };
     return { html: 'Демо-ассистент. Спросите про воронку, вакансии, кандидатов, интервью, онтологию или память — или выберите подсказку ниже.', kv: '' };
   }
   function ask(q) {
@@ -399,7 +413,7 @@
     const askBtn = t.closest('[data-ask]');
     if (askBtn) { ask(askBtn.dataset.ask); return; }
     const nav = t.closest('[data-nav]');
-    if (nav) { e.preventDefault(); const p = nav.dataset.nav.split('/'); navigate(p[0], p[1]); return; }
+    if (nav) { e.preventDefault(); if (nav.dataset.set) String(nav.dataset.set).split(';').forEach((x) => setPath(x)); const p = nav.dataset.nav.split('/'); navigate(p[0], p[1]); return; }
     const setEl = t.closest('[data-set]');
     if (setEl) { e.preventDefault(); applySet(setEl.dataset.set); return; }
     const modalEl = t.closest('[data-modal]');
