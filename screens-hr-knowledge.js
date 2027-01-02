@@ -64,10 +64,10 @@
     const playing = ANIM.onto.playing, labelsAll = !!st().ontoLabelsAll, spin = st().ontoSpin !== false;
     return '<div class="cw-gbar">' + gseg(mode, 'hr.ontoMode', ['2D', '3D', 'Цепочка']) +
       (mode !== 'Цепочка'
-        ? gbtn(playing ? '⏸ пауза' : '▶ рост', 'data-act="ontoPlay"', playing) +
-          gbtn('подписи: ' + (labelsAll ? 'все' : 'при наведении'), 'data-act="ontoLabels"', labelsAll) +
-          (mode === '3D' ? gbtn('вращение: ' + (spin ? 'авто' : 'выкл'), 'data-act="ontoSpin"', spin) : '') +
-          gbtn('сброс вида', 'data-act="ontoReset"') +
+        ? gbtn(playing ? '⏸ пауза' : '▶ рост', 'data-act="ontoPlay" title="Вырастить граф по шагам"', playing) +
+          gbtn('подписи', 'data-act="ontoLabels" title="Подписи: ' + (labelsAll ? 'все' : 'при наведении') + '"', labelsAll) +
+          (mode === '3D' ? gbtn('вращение', 'data-act="ontoSpin" title="Авто-вращение: ' + (spin ? 'вкл' : 'выкл') + '"', spin) : '') +
+          gbtn('сброс', 'data-act="ontoReset" title="Сбросить вид"') +
           '<span class="hint">тяните — ' + (mode === '3D' ? 'поворот' : 'сдвиг') + ' · колесо — масштаб · клик — класс</span>'
         : '<span class="hint">7 шагов найма · клик по полосе — фильтр графа</span>') + '</div>';
   }
@@ -75,10 +75,10 @@
     const mm = st().memMode || '2D';
     const playing = ANIM.mem.playing, labelsAll = !!st().memLabelsAll, spin = st().memSpin !== false;
     return '<div class="cw-gbar">' + gseg(mm, 'hr.memMode', ['2D', '3D']) +
-      gbtn(playing ? '⏸ пауза' : '▶ рост', 'data-act="memPlay"', playing) +
-      gbtn('подписи: ' + (labelsAll ? 'все' : 'по наведению'), 'data-act="memLabels"', labelsAll) +
-      (mm === '3D' ? gbtn('вращение: ' + (spin ? 'авто' : 'выкл'), 'data-act="memSpin"', spin) : '') +
-      gbtn('сброс вида', 'data-act="memReset"') +
+      gbtn(playing ? '⏸ пауза' : '▶ рост', 'data-act="memPlay" title="Проиграть рост графа по шагам"', playing) +
+      gbtn('подписи', 'data-act="memLabels" title="Подписи: ' + (labelsAll ? 'все' : 'при наведении') + '"', labelsAll) +
+      (mm === '3D' ? gbtn('вращение', 'data-act="memSpin" title="Авто-вращение: ' + (spin ? 'вкл' : 'выкл') + '"', spin) : '') +
+      gbtn('сброс', 'data-act="memReset" title="Сбросить вид"') +
       '<span class="hint">тяните — ' + (mm === '3D' ? 'поворот' : 'сдвиг') + ' · колесо — масштаб · клик — запись</span></div>';
   }
 
@@ -149,7 +149,7 @@
     const order = ids.slice().sort((a, b) => pos[a].r - pos[b].r);
     const seq = {}; order.forEach((id, i) => { seq[id] = i; });
     const hub = ids.slice().sort((a, b) => deg[b] - deg[a]).slice(0, 12);
-    ontoCloud = { pos, root: 'vacancy', maxR: 1, order, seq, deg, hub, hubSet: new Set(hub), ids };
+    ontoCloud = { pos, root: 'vacancy', maxR: maxR, order, seq, deg, hub, hubSet: new Set(hub), ids };
     return ontoCloud;
   }
   function rot3(x, y, z, yaw, pitch) {
@@ -196,8 +196,8 @@
     const reveal = isFinite(ANIM.onto.k) ? ANIM.onto.k : Infinity;
     const vis = (id) => reveal === Infinity || (T.seq[id] || 0) < reveal;
     const fit = mode === '3D'
-      ? (Math.min(cw, ch) * 0.60) * VIEW.onto.zoom
-      : (Math.min(cw, ch) * 0.62) * VIEW.onto.zoom;
+      ? (Math.min(cw, ch) * 0.44 / (T.maxR || 1)) * VIEW.onto.zoom
+      : (Math.min(cw, ch) * 0.46 / (T.maxR || 1)) * VIEW.onto.zoom;
     const project = (id) => {
       const p = T.pos[id]; if (!p) return null;
       if (mode === '2D') return { x: cw / 2 + p.x * fit + VIEW.onto2d.panX, y: ch / 2 + p.z * fit + VIEW.onto2d.panY, z: 0, k: 1 };
@@ -687,7 +687,9 @@
       return (a.at + a.id).localeCompare(b.at + b.id);
     }).map((n) => n.id);
     const seq = {}; order.forEach((id, i) => { seq[id] = i; });
-    memCache = { key, pool, base, hubs, topics, order, seq };
+    let rad = 1;
+    base.forEach((q) => { rad = Math.max(rad, Math.sqrt(q.x * q.x + q.y * q.y + q.z * q.z)); });
+    memCache = { key, pool, base, hubs, topics, order, seq, radius: rad };
     return memCache;
   }
 
@@ -708,13 +710,14 @@
     const vis = (id) => reveal === Infinity || (L.seq[id] || 0) < reveal;
     const topicColor = Object.fromEntries(M.topics.map((t) => [t.id, t.color]));
     const is3 = mode === '3D';
-    const scale = is3 ? (Math.min(cw, ch) / 520) * VIEW.mem.zoom3 * 1.45 : VIEW.mem.zoom2;
+    const fitR = Math.min(cw, ch) * 0.5 / (L.radius || 220);
+    const scale = is3 ? fitR * VIEW.mem.zoom3 : fitR * VIEW.mem.zoom2 * 1.0;
     const f = 700;
     const project = (p) => {
       if (!is3) return { x: cw / 2 + p.x * scale + VIEW.mem.panX, y: ch / 2 + p.z * scale + VIEW.mem.panY, z: 0, k: 1 };
-      const r = rot3(p.x, p.y, p.z, VIEW.mem.yaw, VIEW.mem.pitch);
-      const k = f / (f + r[2] + 260);
-      return { x: cw / 2 + r[0] * scale * k * 2.3, y: ch / 2 + r[1] * scale * k * 2.3, z: r[2], k };
+      const r = rot3(p.x, p.y * 2.4, p.z, VIEW.mem.yaw, VIEW.mem.pitch);
+      const k = 1 - (r[2] / (L.radius || 220)) * 0.16;
+      return { x: cw / 2 + r[0] * scale * k, y: ch / 2 + r[1] * scale * k, z: r[2], k };
     };
     const proj = new Map();
     L.pool.forEach((n) => { if (!vis(n.id)) return; const p = L.base.get(n.id); if (p) proj.set(n.id, project(p)); });
